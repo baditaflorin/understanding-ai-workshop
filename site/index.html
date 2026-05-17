@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding AI &amp; LLMs — Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1020; --panel:#111a30; --line:#1f2a44;
+    --ink:#e6ecff; --mute:#92a1c5;
+    --teal:#5eead4; --indigo:#a5b4fc; --amber:#fcd34d; --rose:#fda4af;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:920px;margin:0 auto;padding:64px 24px 96px}
+  header{margin-bottom:48px}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.18em;color:var(--indigo);text-transform:uppercase}
+  h1{font-size:clamp(40px,6vw,72px);line-height:1.05;margin:12px 0 16px;font-weight:700;letter-spacing:-.02em}
+  .lede{font-size:20px;color:var(--mute);max-width:640px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:40px}
+  .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;transition:transform .12s,border-color .12s}
+  .card:hover{transform:translateY(-2px);border-color:var(--teal);text-decoration:none}
+  .card h2{margin:0 0 8px;font-size:20px;color:var(--ink)}
+  .card p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+  .tag{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--amber);text-transform:uppercase;margin-bottom:10px}
+  .tag.t2{color:var(--indigo)} .tag.t3{color:var(--rose)}
+  section{margin-top:56px}
+  section h3{font-size:14px;text-transform:uppercase;letter-spacing:.16em;color:var(--mute);font-weight:500;margin:0 0 16px}
+  ul.docs{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  ul.docs a{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+  ul.docs a:hover{border-color:var(--indigo);text-decoration:none}
+  ul.docs .meta{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mute);letter-spacing:.08em}
+  footer{margin-top:80px;padding-top:24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Workshop · Live + async</div>
+    <h1>Understanding AI &amp; LLMs</h1>
+    <p class="lede">A practical 2-hour workshop: how large language models actually work, and how to get useful work out of them. Mental model first, then RTFC prompting with three labs.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card" href="deck.html">
+      <span class="tag">Slide deck · 37 slides</span>
+      <h2>Open the deck →</h2>
+      <p>The presentational version. Dark theme, 16:9, keyboard navigation, fullscreen-able. Speaker notes embedded.</p>
+    </a>
+    <a class="card" href="companion.html">
+      <span class="tag t2">Companion app</span>
+      <h2>Open the companion →</h2>
+      <p>Participant-facing reference: prompting cheatsheet, lab briefs, capture fields.</p>
+    </a>
+  </div>
+
+  <section>
+    <h3>Source materials</h3>
+    <ul class="docs">
+      <li><a href="docs/01_course_design.md"><span>Course design</span><span class="meta">01 · MD</span></a></li>
+      <li><a href="docs/02_slide_deck.md"><span>Slide deck script</span><span class="meta">02 · MD</span></a></li>
+      <li><a href="docs/03_facilitator_runbook.md"><span>Facilitator runbook</span><span class="meta">03 · MD</span></a></li>
+      <li><a href="docs/04_participant_workbook.md"><span>Participant workbook</span><span class="meta">04 · MD</span></a></li>
+      <li><a href="docs/SOURCE_README.md"><span>Source README</span><span class="meta">README · MD</span></a></li>
+    </ul>
+  </section>
+
+  <footer>
+    Built from a Claude Design handoff bundle. Source on
+    <a href="https://github.com/baditaflorin/understanding-ai-workshop">GitHub</a>.
+  </footer>
+</div>
+</body>
+</html>

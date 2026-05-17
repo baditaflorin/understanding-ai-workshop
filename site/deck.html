@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding AI & LLMs — Workshop Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="slides.css">
+<style>deck-stage:not(:defined){visibility:hidden}</style>
+
+<script type="application/json" id="speaker-notes">
+[
+  "Welcome. Project warmth in the first 30 seconds. Don't apologise; don't say 'hopefully we'll cover.' The bar: by Tuesday morning, every participant has used AI on a real task from their work. Housekeeping: recording on, mics off, questions in chat — I'll batch them. Drop the companion link in chat now and ask them to open it in a second tab.",
+
+  "Three arcs today. Mental model of how LLMs work (35 min). How to prompt them well — RTFC + three labs (70 min). Last lab — your real task, applied (20 min). Drop a 👋 in chat to confirm audio + chat are working.",
+
+  "Four nested ideas. AI ⊃ ML ⊃ Deep Learning ⊃ LLM. When someone says 'AI' they almost always mean 'LLM.' 45 seconds — narrate fast, don't elaborate. Group C will want more — defer with 'we'll get to the why in two slides.'",
+
+  "70 years compressed. Turing → AI winters → 2012 deep learning works at scale → 2017 transformer paper → 2022 ChatGPT. Right now in 2026: reasoning models, agents, computer use, MCP. We'll touch MCP at the end.",
+
+  "Brain has ~86B neurons. Artificial NN steals the metaphor — millions of virtual neurons in layers, weights adjusted during training. Critical difference from traditional software: nobody programs the rules. You show 10,000 spam/not-spam emails and it figures out the rules itself. That's why these systems handle situations programmers never anticipated — and why they sometimes do things programmers never wanted.",
+
+  "Two ways to make software smart. Old way: human writes rules — brittle. New way: machine learning — show examples, model finds patterns. LLM recipe: gather hundreds of billions of words, mask the last word, ask it to predict, nudge billions of parameters when wrong, repeat trillions of times. Why this matters for you: training is now $100M–$1B. You'll never train your own. The skill is no longer building models — it's using them well.",
+
+  "Simplest definition: predict the next token given everything that came before. Phone autocomplete does this with ~200 parameters. Frontier LLMs do it with hundreds of billions to trillions. Three things to internalise: (1) it's autocomplete, but at a scale where it starts to look like reasoning; (2) trained on essentially the entire public internet; (3) at scale, surprising capabilities emerge — we don't fully understand why.",
+
+  "LLMs don't read words — they read tokens (~3–4 chars). 'Hello' = 1 token. 'ChatGPT' = 3. Page of English = ~500 tokens. Three practical consequences: (1) 'how many r's in strawberry' is hard because it sees tokens not letters; (2) API pricing is per token; (3) every model has a max — we'll come back to that.",
+
+  "Concrete example. 'What is the capital of France?' → model computes probability for every possible next token, picks top, adds to sequence, repeats. One token at a time, left to right. Two things follow: every response is probabilistic (the creativity dial / temperature controls this). When it feels like reasoning, it kind of is and kind of isn't — pattern matching at a scale where patterns look like reasoning. Result can be brilliant and confidently wrong in the same breath.",
+
+  "One concept worth knowing the name of: attention. The 2017 breakthrough: when processing each word, let the model look at every other word and decide which ones matter. Architecture built on attention = transformer. Now powers everything — text, image generators, video, AlphaFold for protein folding. Same engine, different fuel. 45 seconds.",
+
+  "Four players. OpenAI / ChatGPT — 900M weekly users. Anthropic / Claude — safety-focused. Google / Gemini — integrated everywhere. Meta / Llama — open weights. Rule of thumb: the best model is the one your team actually uses. Switching costs are essentially zero. If a group-C person asks about DeepSeek, Grok, Mistral — acknowledge in chat, defer.",
+
+  "The most important slide. Hallucinations = plausible-sounding output that's factually wrong, presented with full confidence. Why: the model's job is plausible next tokens, not true statements. No internal fact-checker. Confidence in tone tells you NOTHING about accuracy. Marketers say 'new models don't hallucinate' — false. Memorise the 3-step protocol. Step 3 — checking the source actually says what the model claims — is what everyone skips. Slow down here.",
+
+  "Working memory. Eighteen months ago this was a serious constraint — 128–200K tokens, lots of chunking. That changed. All four frontier models now ship with ~1M-token windows. Llama 4 Scout: 10M. For most everyday work, context window is no longer the bottleneck. Still remember: each new chat is fresh — the model does not remember last week unless you paste it.",
+
+  "Every LLM has a training cutoff. Cutoffs in 2026 are tightening — most frontier models within 6–12 months of current. For breaking news, prices, this week's regs — they don't know unless they search. All major chat tools now have real-time web search. Useful analogy: a brilliant colleague back from a 6–12 month sabbatical. Sharp, well-read, hasn't seen the latest news.",
+
+  "Recap. AI ⊃ ML ⊃ DL ⊃ LLM. LLMs predict the next token. Attention + transformers are why this works. Hallucinations are real — verify in 3 steps. Context window is no longer the bottleneck. Knowledge cutoff still is, for recent events. 10-minute break. When you come back, we move into the part that changes your work. Trigger the break — push questions to after.",
+
+  "Genuine break. 10 minutes. Companion has a 'one thing I want to remember' field — point at it, don't oversell. Filled-in capture has 4× higher retention at T+30.",
+
+  "Welcome back. The question I get every workshop: what should I actually try first? Pick something you already do, 10–30 min, draft-then-polish shape. The boring task is where you have a baseline. Five reliable starters. Some of you brought a task — hold onto it. We'll use it in Lab 3 in ~50 minutes.",
+
+  "Where the tools live. Four buckets. Chat → start here (Claude.ai or ChatGPT). Search-augmented → Perplexity, or chat tools' built-in search. Embedded → AI shows up inside your existing tools. Agents → the frontier shift; not just answers, actions. The acronym to watch: MCP. Don't try all of these. Pick one chat tool and go deep.",
+
+  "The chat box is deceptively simple. Three things to internalise: (1) every new chat is fresh memory; (2) it's a conversation, not a form — 'make it shorter,' 'more formal,' 'in Romanian'; (3) attachments work — PDFs, images, spreadsheets. We'll use that in Lab 3.",
+
+  "A prompt is everything you send to the model. Quality of response = quality of prompt. The most undertrained skill in the entire workforce right now. Useful frame: you're briefing a brilliant freelancer who's never met you. Quality of their work = quality of your brief. Next 40 minutes: five principles for writing better briefs.",
+
+  "Vague in, vague out. Same intent, wildly different output. The right column gives the model four things: task, audience, format, constraints. That's actually the framework for the next slide — let me draw it out.",
+
+  "The flagship slide. RTFC. Role · Task · Format · Constraints. If you remember only one thing from today, remember these four letters. Run through them in your head every time you write a prompt for anything that matters. The example at the bottom is a real working prompt — copy the structure, change the nouns. Don't take questions — push into Lab 1.",
+
+  "Lab 1. 8 minutes. Take 'Write something about marketing' and rewrite using RTFC. Run it in ChatGPT or Claude. Paste your REWRITTEN PROMPT (not the response) into chat. T+3: 'halfway — if stuck, pick one role and start there.' T+6: 'two minutes, drop your prompt.' T+8: read 2–3 aloud. Exit condition: ≥3 prompts in chat.",
+
+  "Show, don't just tell. Few-shot prompting. Especially for tone, format, voice, style — show is more efficient than tell. Two examples in the right column put the model in your voice, not the model's default.",
+
+  "Ask for a format. Specifically. Bullets, table, JSON, comparison grid, three-sentence exec summary. Whatever shape the output should take, say it. 90 seconds.",
+
+  "AI is a conversation, not a vending machine. Most people give up after turn one — that's the mistake. The best outputs come after two or three follow-ups. Read the example: turn 1 generic, turn 2 'remove dynamic environment,' turn 3 'cut to six bullets, add what makes us unique.' Useful follow-ups: 'shorter,' 'more formal,' 'add an example,' 'what's missing?' — that last one is criminally underused.",
+
+  "Lab 2. 12 minutes. Take your Lab 1 prompt or start fresh. Run THREE follow-up turns: format/length, then tone/audience, then 'what's missing.' Drop one sentence in chat about what changed. T+5: 'make sure you've done at least one what's-missing turn — that's where the gold is.' Read 2–3 aloud. Takeaway: none of you got the best output on turn one.",
+
+  "Fast tour — four categories where AI changes the work for most people. Writing + comms is where most of you get the biggest immediate wins. Research/learning — world's most patient tutor. Brainstorming — removes the blank-page problem. Coding (even for non-coders) — 'write me a Sheets formula' just works now. Pattern: anything with a draft-then-polish shape. Anything tedious. Anything you've been avoiding.",
+
+  "Counter-balance. AI is not a search engine (unless web-search is on, then still verify). Not a specialist — don't take medical/legal/financial decisions on AI advice without a human pro. Not always logical — simple arithmetic, counting, spatial reasoning still weak. Not unbiased — inherits the biases in its training data. Bottom line: first draft, not final answer.",
+
+  "Privacy. On free and individual paid tiers, your conversations may be used to improve future models — read the policies. Default assumption: anything you paste might be used in training. Never paste customer PII, passwords/keys, financials without sign-off, medical records, proprietary code, NDA material. Safer options: disable history, use Team/Enterprise (contractually excluded), anonymise, or run local. In Lab 3 — anonymise. Practice from day one.",
+
+  "The most important mental model in the entire course. Human in the loop. AI drafts. You decide. The skill shift: your value used to be 'can you write a good email' — AI can. Your value is now 'can you judge whether this email is right.' That judgment — your domain expertise, your context, your taste — is the irreplaceable part. Lean into it.",
+
+  "Quick frontier glimpse. The shift right now is from chat to agents. Instead of 'tell me about X,' 'go do X.' MCP = Model Context Protocol. Standard for connecting LLMs to your tools. Anthropic released it late 2024, adopted across the industry. Unlocks 'pull last week's sales and draft the summary' — model fetches its own context. Not future, now. You're ahead of 95% of people if you know what it stands for.",
+
+  "The lab the whole course is built around. 20 minutes. Take your task or pick a starter. RTFC for the prompt, at least 2 iteration turns, REAL output. Three reminders: anonymise; aim for 'better than you'd have done without AI' (not perfect); drop questions in chat — I'll triage. T+5: scan + triage. T+10: 'push to turn 2.' T+15: 'land your output.' T+18: 'one sentence — my task was X, biggest surprise was Y.' Read 3–4 aloud. Affirm by name. 'That's the win. That's why you're here.'",
+
+  "Coming home stretch. How to make it stick. Week 1: 3 small uses a day for a week — draft one email, summarise one doc, ask it to explain one thing. Week 2 onwards: sounding board before decisions, structure agendas, critique your work before you share. Mindset shift: stop asking 'can AI do this?' Start asking 'what would I need to tell a brilliant assistant to help me?' Then type that.",
+
+  "Where to keep learning. Tools to try free; long-form to go deeper; newsletters to stay current. AI moves fast — check in once a month. For Coaching tier / advanced course candidates: don't take the advanced course before you've used what we covered today for at least a month. Reps first, theory second.",
+
+  "Last working moment. Open the companion. Find the commitment field. Type one sentence: in the next 7 days, I will use AI to do this specific thing. Not 'I'll use AI more' — that doesn't work. 'I'll use Claude to draft my weekly Monday update' — that works. The single best predictor of whether you'll use what you learned: writing down a specific commitment in the next two minutes. So write it down. Silence is fine here — let them type.",
+
+  "We did what I promised. Mental model. Framework. An output you produced. A commitment in writing. Tomorrow: recording + slides + workbook + companion link in inbox. T+7: one short email asking how it went. Coaching tier: calendar link tomorrow. The best AI prompt you'll ever write is the next one. Every time you use AI, you get slightly better at using AI. Thank you. End on warmth, not on slides. Stop sharing on the last word."
+]
+</script>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- ════════════════════════════════════════════════════════════
+       01 · TITLE
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="01 Title">
+    <div class="frame center slide-title">
+      <div class="stack s24" style="align-items:center">
+        <span class="badge">Workshop · Live online · 2.5 hours</span>
+      </div>
+
+      <div class="stack s32" style="align-items:center; justify-self:center; text-align:center">
+        <span class="kicker">Understanding</span>
+        <h1 class="hero">AI &amp; Large<br>Language Models</h1>
+        <p class="lede" style="font-size:34px; max-width:1200px">
+          From zero to confident — for everyone.<br>
+          By the end of today, you've used AI on a <em>real task from your work.</em>
+        </p>
+      </div>
+
+      <div class="meta-strip" style="justify-self:center">
+        <span><strong>Florin Bădiță</strong></span>
+        <span>Mon 18 May 2026</span>
+        <span>ai-courses.badita.org</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       02 · AGENDA — one promise + three arcs
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="02 Agenda">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Welcome · 0:00–0:10</span>
+        <span class="num">02 / 37</span>
+      </div>
+
+      <div class="stack s48" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">One promise</span>
+          <h1 class="title tight">By the end of today, you've used AI<br>on a <em>real task</em> from your work.</h1>
+        </div>
+
+        <div class="grid g3 g48">
+          <div class="card teal tight">
+            <div class="h"><span class="mono">01</span><span>Mental model</span></div>
+            <p class="body">How LLMs actually work — the engineering version, in plain language.</p>
+            <p class="mono dim" style="font-size:24px; letter-spacing:0.08em">35 MIN</p>
+          </div>
+          <div class="card indigo tight">
+            <div class="h"><span class="mono">02</span><span>How to prompt</span></div>
+            <p class="body">The RTFC framework. Five principles. Three live labs.</p>
+            <p class="mono dim" style="font-size:24px; letter-spacing:0.08em">70 MIN</p>
+          </div>
+          <div class="card amber tight">
+            <div class="h"><span class="mono">03</span><span>Your task</span></div>
+            <p class="body">Applied — the lab the whole course is built around.</p>
+            <p class="mono dim" style="font-size:24px; letter-spacing:0.08em">20 MIN</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row between" style="font-size:24px; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:0.08em">
+        <span>· Companion link in chat</span>
+        <span>· Questions → chat, batched at module breaks</span>
+        <span>· Recording goes out tomorrow</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       03 · AI FAMILY TREE — nested rings
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="03 AI family tree">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">03 / 37</span>
+      </div>
+
+      <div class="row g48" style="align-items:center">
+        <div class="stack s24" style="flex:1; max-width:740px">
+          <span class="eyebrow">Vocabulary check</span>
+          <h1 class="title sm">Four nested ideas.<br>When people say <em>AI</em>, they almost always mean <em>LLM.</em></h1>
+          <p class="body" style="margin-top:12px">The vocabulary is sloppy — just know the shape.</p>
+        </div>
+
+        <div class="diagram-wrap" style="flex:1">
+          <svg viewBox="0 0 700 700" width="640" height="640" aria-hidden="true">
+            <defs>
+              <radialGradient id="ring4" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.20"/>
+                <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.05"/>
+              </radialGradient>
+            </defs>
+            <circle cx="350" cy="350" r="330" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="1.5"/>
+            <circle cx="350" cy="350" r="250" fill="none" stroke="rgba(99,102,241,0.30)" stroke-width="1.5"/>
+            <circle cx="350" cy="350" r="170" fill="none" stroke="rgba(168,85,247,0.40)" stroke-width="1.5"/>
+            <circle cx="350" cy="350" r="90"  fill="url(#ring4)" stroke="#14b8a6" stroke-width="2"/>
+
+            <text x="350" y="55"  text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="26" letter-spacing="3">ARTIFICIAL INTELLIGENCE</text>
+            <text x="350" y="88"  text-anchor="middle" fill="#64748b" font-family="Inter" font-size="24">computers acting like they're thinking</text>
+
+            <text x="350" y="143" text-anchor="middle" fill="#818cf8" font-family="JetBrains Mono" font-size="26" letter-spacing="3">MACHINE LEARNING</text>
+            <text x="350" y="176" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="24">learns from examples, not rules</text>
+
+            <text x="350" y="227" text-anchor="middle" fill="#c084fc" font-family="JetBrains Mono" font-size="26" letter-spacing="3">DEEP LEARNING</text>
+            <text x="350" y="260" text-anchor="middle" fill="#64748b" font-family="Inter" font-size="24">layered neural networks</text>
+
+            <text x="350" y="342" text-anchor="middle" fill="#5eead4" font-family="JetBrains Mono" font-size="28" letter-spacing="3" font-weight="600">LLM</text>
+            <text x="350" y="375" text-anchor="middle" fill="#e8edf7" font-family="Inter" font-size="24">ChatGPT · Claude</text>
+            <text x="350" y="402" text-anchor="middle" fill="#e8edf7" font-family="Inter" font-size="24">Gemini · Llama</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="row between" style="font-size:24px; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:0.08em">
+        <span>AI ⊃ ML ⊃ DL ⊃ LLM</span>
+        <span>· 45 seconds of narration ·</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       04 · HISTORY — timeline 1950s → 2026
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="04 History">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">04 / 37</span>
+      </div>
+
+      <div class="stack s48" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">70 years, compressed</span>
+          <h1 class="title sm">A brief history of AI.</h1>
+        </div>
+
+        <div class="timeline">
+          <div class="ev">
+            <div class="y">1950s</div>
+            <div class="t">Turing asks the question</div>
+            <div class="s">"Can machines think?"</div>
+          </div>
+          <div class="ev">
+            <div class="y">1970s–90s</div>
+            <div class="t">Two AI winters</div>
+            <div class="s">The field nearly dies. Twice.</div>
+          </div>
+          <div class="ev">
+            <div class="y">2012</div>
+            <div class="t">Deep learning works at scale</div>
+            <div class="s">Image recognition breakthrough.</div>
+          </div>
+          <div class="ev">
+            <div class="y">2017</div>
+            <div class="t">"Attention is All You Need"</div>
+            <div class="s">Transformer architecture is born.</div>
+          </div>
+          <div class="ev">
+            <div class="y">2022</div>
+            <div class="t">ChatGPT launches</div>
+            <div class="s">The floodgates open.</div>
+          </div>
+          <div class="ev hot">
+            <div class="y">Today · 2026</div>
+            <div class="t">Reasoning, agents, computer use, MCP</div>
+            <div class="s">The frontier moves past chat.</div>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       05 · NEURAL NETWORK
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="05 Neural network">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">05 / 37</span>
+      </div>
+
+      <div class="row g48" style="align-items:center">
+        <div class="stack s24" style="flex:1; max-width:780px">
+          <span class="eyebrow">The metaphor</span>
+          <h1 class="title sm">A neural network steals<br>from your brain — in math.</h1>
+          <p class="body" style="margin-top:8px; font-size:26px">
+            Your brain: ~86 billion neurons, connected by synapses.
+            Learning = strengthening or weakening connections through experience.
+          </p>
+          <div class="card teal tight" style="margin-top:16px">
+            <div class="h"><span>The crucial difference</span></div>
+            <p class="body">
+              Nobody programs the rules. You don't write
+              "<span class="mono" style="color:var(--rose)">if email contains URGENT then mark spam</span>" —
+              you show 10,000 labelled emails and the network <strong>figures out the rules itself.</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="diagram-wrap" style="flex:1">
+          <svg viewBox="0 0 600 540" width="580" height="520" aria-hidden="true">
+            <!-- edges -->
+            <g stroke="rgba(99,102,241,0.18)" stroke-width="1" fill="none">
+              <!-- layer 1 to 2 -->
+              <g id="l12"></g>
+              <!-- layer 2 to 3 -->
+              <g id="l23"></g>
+              <!-- layer 3 to 4 -->
+              <g id="l34"></g>
+            </g>
+
+            <!-- nodes drawn directly -->
+            <!-- input layer (3) -->
+            <g fill="#0f1626" stroke="#94a3b8" stroke-width="1.5">
+              <circle cx="60" cy="140" r="18"/>
+              <circle cx="60" cy="270" r="18"/>
+              <circle cx="60" cy="400" r="18"/>
+            </g>
+            <!-- hidden 1 (5) -->
+            <g fill="#0f1626" stroke="#818cf8" stroke-width="1.5">
+              <circle cx="220" cy="80"  r="18"/>
+              <circle cx="220" cy="180" r="18"/>
+              <circle cx="220" cy="270" r="18"/>
+              <circle cx="220" cy="360" r="18"/>
+              <circle cx="220" cy="460" r="18"/>
+            </g>
+            <!-- hidden 2 (5) -->
+            <g fill="#0f1626" stroke="#818cf8" stroke-width="1.5">
+              <circle cx="380" cy="80"  r="18"/>
+              <circle cx="380" cy="180" r="18"/>
+              <circle cx="380" cy="270" r="18"/>
+              <circle cx="380" cy="360" r="18"/>
+              <circle cx="380" cy="460" r="18"/>
+            </g>
+            <!-- output (2) -->
+            <g fill="rgba(20,184,166,0.20)" stroke="#14b8a6" stroke-width="2">
+              <circle cx="540" cy="200" r="20"/>
+              <circle cx="540" cy="340" r="20"/>
+            </g>
+
+            <!-- connections (manually drawn key lines for clarity) -->
+            <g stroke="rgba(129,140,248,0.22)" stroke-width="1" fill="none">
+              <!-- input to hidden1 -->
+              <line x1="60" y1="140" x2="220" y2="80"/><line x1="60" y1="140" x2="220" y2="180"/><line x1="60" y1="140" x2="220" y2="270"/><line x1="60" y1="140" x2="220" y2="360"/><line x1="60" y1="140" x2="220" y2="460"/>
+              <line x1="60" y1="270" x2="220" y2="80"/><line x1="60" y1="270" x2="220" y2="180"/><line x1="60" y1="270" x2="220" y2="270"/><line x1="60" y1="270" x2="220" y2="360"/><line x1="60" y1="270" x2="220" y2="460"/>
+              <line x1="60" y1="400" x2="220" y2="80"/><line x1="60" y1="400" x2="220" y2="180"/><line x1="60" y1="400" x2="220" y2="270"/><line x1="60" y1="400" x2="220" y2="360"/><line x1="60" y1="400" x2="220" y2="460"/>
+              <!-- hidden1 to hidden2 -->
+              <line x1="220" y1="80"  x2="380" y2="80"/><line x1="220" y1="80"  x2="380" y2="180"/><line x1="220" y1="80"  x2="380" y2="270"/>
+              <line x1="220" y1="180" x2="380" y2="80"/><line x1="220" y1="180" x2="380" y2="180"/><line x1="220" y1="180" x2="380" y2="270"/><line x1="220" y1="180" x2="380" y2="360"/>
+              <line x1="220" y1="270" x2="380" y2="180"/><line x1="220" y1="270" x2="380" y2="270"/><line x1="220" y1="270" x2="380" y2="360"/>
+              <line x1="220" y1="360" x2="380" y2="270"/><line x1="220" y1="360" x2="380" y2="360"/><line x1="220" y1="360" x2="380" y2="460"/>
+              <line x1="220" y1="460" x2="380" y2="360"/><line x1="220" y1="460" x2="380" y2="460"/>
+              <!-- hidden2 to output -->
+              <line x1="380" y1="80"  x2="540" y2="200"/><line x1="380" y1="80"  x2="540" y2="340"/>
+              <line x1="380" y1="180" x2="540" y2="200"/><line x1="380" y1="180" x2="540" y2="340"/>
+              <line x1="380" y1="270" x2="540" y2="200"/><line x1="380" y1="270" x2="540" y2="340"/>
+              <line x1="380" y1="360" x2="540" y2="200"/><line x1="380" y1="360" x2="540" y2="340"/>
+              <line x1="380" y1="460" x2="540" y2="200"/><line x1="380" y1="460" x2="540" y2="340"/>
+            </g>
+
+            <text x="60"  y="515" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="26" letter-spacing="2">INPUT</text>
+            <text x="300" y="515" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="26" letter-spacing="2">HIDDEN LAYERS</text>
+            <text x="540" y="515" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono" font-size="26" letter-spacing="2">OUTPUT</text>
+          </svg>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       06 · HOW AI LEARNS
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="06 How AI learns">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">06 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Two ways to make software smart</span>
+          <h1 class="title sm">From "writing rules" to <em>learning from examples.</em></h1>
+        </div>
+
+        <div class="grid g2">
+          <div class="card rose tight">
+            <div class="h"><span>The old way · brittle</span></div>
+            <p class="body" style="font-family:var(--font-mono); font-size:24px; line-height:1.5">
+              <span style="color:var(--rose)">if</span> email contains "URGENT"<br>
+              &nbsp;&nbsp;<span style="color:var(--rose)">and</span> sender not in contacts<br>
+              &nbsp;&nbsp;<span style="color:var(--rose)">then</span> mark as spam
+            </p>
+            <p class="body" style="font-size:24px">Can't handle anything the programmer didn't anticipate.</p>
+          </div>
+
+          <div class="card emerald tight">
+            <div class="h"><span>The new way · machine learning</span></div>
+            <p class="body" style="font-size:24px">
+              <strong>1.</strong> Show 10,000 labelled emails<br>
+              <strong>2.</strong> Model finds its own patterns<br>
+              <strong>3.</strong> Handles examples it's never seen
+            </p>
+            <p class="body" style="font-size:24px">Same idea, scaled to internet-sized data, makes an LLM.</p>
+          </div>
+        </div>
+
+        <div class="card amber tight">
+          <div class="h">
+            <span>Training cost — why you don't train your own</span>
+            <span class="mono" style="color:var(--text-muted); letter-spacing:0.1em; margin-left:auto">2026</span>
+          </div>
+          <div class="row g48" style="align-items:baseline">
+            <div class="stat">
+              <span class="n" style="color:var(--amber); font-size:80px">~$100M</span>
+              <span class="l">GPT-4 · 2023 estimate</span>
+            </div>
+            <div class="stat">
+              <span class="n" style="color:var(--amber); font-size:80px">$500M–$1B</span>
+              <span class="l">Frontier 2026 models · GPT-5.5, Claude Opus 4.7</span>
+            </div>
+            <p class="body" style="flex:1; font-size:24px; max-width:520px">
+              The skill is no longer <em>how to build models.</em><br>
+              It's <strong>how to use them well.</strong>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       07 · WHAT IS AN LLM
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="07 What is an LLM">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">07 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <span class="eyebrow">The simplest definition</span>
+        <h1 class="title">An LLM is a system trained<br>to predict the next <em>token,</em><br>given everything that came before.</h1>
+
+        <div class="grid g3">
+          <div class="card tight">
+            <div class="h" style="color:var(--accent)"><span class="mono">01</span><span>It's autocomplete</span></div>
+            <p class="body">…at a scale and sophistication where it starts doing things that look like reasoning.</p>
+          </div>
+          <div class="card tight">
+            <div class="h" style="color:var(--accent)"><span class="mono">02</span><span>Trained on (almost) everything</span></div>
+            <p class="body">Wikipedia, books, GitHub, papers — essentially the public internet, compressed as numbers.</p>
+          </div>
+          <div class="card tight">
+            <div class="h" style="color:var(--accent)"><span class="mono">03</span><span>Capabilities emerge at scale</span></div>
+            <p class="body">Multi-step reasoning, translation, code — none explicitly programmed in. Above a certain size, they just appear.</p>
+          </div>
+        </div>
+
+        <div class="card purple tight">
+          <div class="h"><span>"Large" matters</span></div>
+          <p class="body" style="font-size:24px">
+            Frontier LLMs are estimated to have <strong>hundreds of billions to trillions</strong> of parameters —
+            exact counts are <strong>not publicly disclosed.</strong>
+            More parameters = more capacity to learn subtle patterns. Scale changes what's possible.
+          </p>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       08 · TOKENS
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="08 Tokens">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">08 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <span class="eyebrow">Technical reality check</span>
+        <h1 class="title sm">LLMs don't read words. They read <em>tokens.</em></h1>
+
+        <div class="stack s16">
+          <p class="body" style="font-size:24px; color:var(--text-muted); letter-spacing:0.08em; font-family:var(--font-mono); text-transform:uppercase">
+            "Understanding AI is a superpower in 2026"
+          </p>
+          <div class="tokens">
+            <span class="t h1">Under</span>
+            <span class="t h1">standing</span>
+            <span class="t h2">·AI</span>
+            <span class="t h3">·is</span>
+            <span class="t h3">·a</span>
+            <span class="t h4">·super</span>
+            <span class="t h4">power</span>
+            <span class="t h2">·in</span>
+            <span class="t h3">·</span>
+            <span class="t h1">202</span>
+            <span class="t h1">6</span>
+          </div>
+          <p class="body" style="font-size:24px; color:var(--text-muted); font-family:var(--font-mono); letter-spacing:0.08em">
+            ~3–4 characters per token · "ChatGPT" = 3 tokens · 1 page English ≈ 500 tokens
+          </p>
+        </div>
+
+        <div class="grid g3" style="margin-top:8px">
+          <div class="card tight">
+            <div class="h" style="color:var(--accent)"><span class="mono">01</span><span>Counts letters badly</span></div>
+            <p class="body">"How many r's in <em>strawberry</em>" — the model sees tokens, not letters.</p>
+          </div>
+          <div class="card tight">
+            <div class="h" style="color:var(--accent)"><span class="mono">02</span><span>Pricing is per token</span></div>
+            <p class="body">"1M-token context" ≈ <strong>750,000 words</strong> ≈ 6–8 novels.</p>
+          </div>
+          <div class="card tight">
+            <div class="h" style="color:var(--accent)"><span class="mono">03</span><span>Every model has a ceiling</span></div>
+            <p class="body">Maximum tokens per conversation. Coming up in two slides.</p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       09 · HOW PREDICTION WORKS
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="09 How prediction works">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">09 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <span class="eyebrow">One token at a time, left to right</span>
+        <h1 class="title sm">"What is the capital of France?"</h1>
+
+        <div class="card tight" style="padding:32px 36px">
+          <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:14px; font-family:var(--font-mono); font-size:24px">
+            <div class="stack s8" style="align-items:center; padding:18px 0; background:var(--bg-deep); border-radius:10px; border:1px solid var(--border-strong)">
+              <div style="color:var(--text)">The</div>
+              <div style="color:var(--teal); font-size:24px">0.60</div>
+            </div>
+            <div class="stack s8" style="align-items:center; padding:18px 0; background:var(--bg-deep); border-radius:10px; border:1px solid var(--border-strong)">
+              <div style="color:var(--text)">capital</div>
+              <div style="color:var(--teal); font-size:24px">0.88</div>
+            </div>
+            <div class="stack s8" style="align-items:center; padding:18px 0; background:var(--bg-deep); border-radius:10px; border:1px solid var(--border-strong)">
+              <div style="color:var(--text)">of</div>
+              <div style="color:var(--teal); font-size:24px">0.95</div>
+            </div>
+            <div class="stack s8" style="align-items:center; padding:18px 0; background:var(--bg-deep); border-radius:10px; border:1px solid var(--border-strong)">
+              <div style="color:var(--text)">France</div>
+              <div style="color:var(--teal); font-size:24px">0.98</div>
+            </div>
+            <div class="stack s8" style="align-items:center; padding:18px 0; background:var(--bg-deep); border-radius:10px; border:1px solid var(--border-strong)">
+              <div style="color:var(--text)">is</div>
+              <div style="color:var(--teal); font-size:24px">0.92</div>
+            </div>
+            <div class="stack s8" style="align-items:center; padding:18px 0; background:var(--teal-soft); border-radius:10px; border:1px solid var(--teal-line)">
+              <div style="color:var(--teal); font-weight:600">Paris</div>
+              <div style="color:var(--teal); font-size:24px">0.99</div>
+            </div>
+          </div>
+          <p class="mono dim" style="font-size:24px; text-align:center; margin-top:18px; letter-spacing:0.08em">probability of next token at each step</p>
+        </div>
+
+        <div class="grid g2">
+          <div class="card indigo tight">
+            <div class="h"><span>Every response is probabilistic</span></div>
+            <p class="body" style="font-size:24px">
+              Ask the same question twice → slightly different answers.
+              By design. The <em>creativity dial</em> (technically: temperature) controls
+              how often the model picks the top choice vs a less likely one.
+            </p>
+          </div>
+          <div class="card amber tight">
+            <div class="h"><span>It both is and isn't reasoning</span></div>
+            <p class="body" style="font-size:24px">
+              Not deliberation. Pattern-matching at a scale where the patterns
+              <strong>look like</strong> reasoning. Brilliant and confidently wrong
+              — sometimes in the same breath.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       10 · TRANSFORMERS
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="10 Transformers">
+    <div class="frame center">
+      <div class="chrome" style="width:100%; align-self:start">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">10 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-items:center; text-align:center; max-width:1400px">
+        <span class="eyebrow">One concept worth knowing the name of</span>
+        <h1 class="quote">
+          <em>Attention</em> lets a model, when processing each word,<br>
+          look at every other word and decide which ones matter.
+        </h1>
+        <p class="body" style="font-size:26px; max-width:1100px">
+          The architecture built on attention is called a <strong>transformer.</strong>
+          It now powers basically everything: text, image generators (Midjourney),
+          video (Sora), audio, and <strong>AlphaFold</strong> for protein structures.
+          <span class="dim">Same engine, different fuel.</span>
+        </p>
+      </div>
+
+      <div class="row g48" style="font-family:var(--font-mono); color:var(--text-muted); font-size:24px; letter-spacing:0.1em; align-self:end">
+        <span>2017 · "Attention is All You Need"</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       11 · MODELS YOU'LL ENCOUNTER
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="11 Models you'll encounter">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">11 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">Four players to know</span>
+            <h1 class="title sm">The models you'll encounter.</h1>
+          </div>
+          <p class="mono dim" style="font-size:24px; letter-spacing:0.08em">Snapshot · May 2026</p>
+        </div>
+
+        <div class="grid g4 g48">
+          <div class="card emerald model-card">
+            <div class="vendor" style="color:var(--emerald)">
+              <span class="dot" style="background:var(--emerald)"></span>
+              <span>OpenAI</span>
+            </div>
+            <h3>GPT-5.5</h3>
+            <div class="specs">
+              <span class="chip">1M context</span>
+              <span class="chip">Cutoff Dec 2025</span>
+            </div>
+            <p>Default in ChatGPT. Strong agentic coding. <strong>GPT-5.5 Pro</strong> for harder reasoning. ChatGPT crossed <strong>900M weekly users</strong> in Feb 2026.</p>
+          </div>
+
+          <div class="card amber model-card">
+            <div class="vendor" style="color:var(--amber)">
+              <span class="dot" style="background:var(--amber)"></span>
+              <span>Anthropic</span>
+            </div>
+            <h3>Claude Opus 4.7</h3>
+            <div class="specs">
+              <span class="chip">1M context</span>
+              <span class="chip">Cutoff early–mid 2025</span>
+            </div>
+            <p>Frontier. Strong on long docs + following complex instructions. <strong>Sonnet 4.6</strong> is the workhorse. Apps: Claude Code, Cowork, Excel, PowerPoint, Chrome.</p>
+          </div>
+
+          <div class="card indigo model-card">
+            <div class="vendor" style="color:var(--indigo)">
+              <span class="dot" style="background:var(--indigo)"></span>
+              <span>Google</span>
+            </div>
+            <h3>Gemini 3.1 Pro</h3>
+            <div class="specs">
+              <span class="chip">1M context</span>
+              <span class="chip">Cutoff Jan 2025</span>
+            </div>
+            <p>Native multimodal: text, image, audio, video. Deeply integrated with <strong>Google Workspace</strong> (Docs, Gmail, Meet) and Chrome.</p>
+          </div>
+
+          <div class="card purple model-card">
+            <div class="vendor" style="color:var(--purple)">
+              <span class="dot" style="background:var(--purple)"></span>
+              <span>Meta · open source</span>
+            </div>
+            <h3>Llama 4 (Scout & Maverick)</h3>
+            <div class="specs">
+              <span class="chip">10M context · Scout</span>
+              <span class="chip">Open weights</span>
+            </div>
+            <p>Free to download and run. <strong>Scout</strong> has the largest context window of any open model. Powers many third-party apps via providers like Groq.</p>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim); margin-top:8px">
+          Rule of thumb: <em>the best model is the one your team actually uses.</em> Switching costs are essentially zero.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       12 · HALLUCINATIONS
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="12 Hallucinations">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works · <span style="color:var(--rose)">non-negotiable</span></span>
+        <span class="num">12 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow" style="color:var(--rose)">The most important slide in this course</span>
+            <h1 class="title sm"><em style="color:var(--rose)">Hallucinations.</em></h1>
+          </div>
+          <span class="pill rose">verify before you trust</span>
+        </div>
+
+        <div class="grid g2 g48">
+          <div class="stack s24">
+            <div class="card rose tight">
+              <div class="h"><span>What it is</span></div>
+              <p class="body" style="font-size:24px">
+                The model generates something that <strong>sounds plausible</strong> but is factually wrong —
+                and presents it with <strong>full confidence.</strong> Made-up citations. Wrong dates.
+                Invented quotes. Fictitious features.
+              </p>
+            </div>
+            <div class="card tight">
+              <div class="h"><span style="color:var(--text-muted)">Why it happens</span></div>
+              <p class="body" style="font-size:24px">
+                The model's job is plausible next tokens, not true statements.
+                <br>There is <strong>no internal fact-checker.</strong>
+                <br>Confidence in tone tells you
+                <em style="color:var(--rose)">nothing</em> about accuracy of content.
+              </p>
+            </div>
+            <p class="body" style="font-size:24px">
+              Hallucinations are getting <em>less frequent</em> with reasoning models — but they have
+              <strong>not been eliminated.</strong> The most plausible-sounding ones are the most dangerous.
+            </p>
+          </div>
+
+          <div class="card teal lg" style="align-self:start">
+            <div class="h" style="font-size:24px"><span>How to verify · 3 steps</span></div>
+            <ol class="numlist" style="margin:8px 0 0">
+              <li>
+                Ask the model to <strong>cite its source.</strong>
+                <span class="d">"Where did this number come from?"</span>
+              </li>
+              <li>
+                Check the source <strong>actually exists.</strong>
+                <span class="d">Open a tab. Search for it.</span>
+              </li>
+              <li>
+                Check the source <strong>actually says what the model claims.</strong>
+                <span class="d">This is the step everyone skips. ~90 seconds. Catches the failures step 2 misses.</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       13 · CONTEXT WINDOW
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="13 Context window">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">13 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">The model's working memory</span>
+            <h1 class="title sm">Context window — <em>no longer the bottleneck.</em></h1>
+          </div>
+          <p class="mono dim" style="font-size:24px; letter-spacing:0.08em; white-space:nowrap; text-align:right; line-height:1.4">May 2026<br>max tokens per conversation</p>
+        </div>
+
+        <div class="card tight" style="padding:24px 32px">
+          <div class="ctx-row">
+            <div class="name">GPT-5.5 <span class="v">OpenAI</span></div>
+            <div class="bar"><div class="fill" style="width:10%"></div></div>
+            <div class="val">1M<span>~2,200 pages</span></div>
+          </div>
+          <div class="ctx-row">
+            <div class="name">Claude Opus 4.7 <span class="v">Anthropic</span></div>
+            <div class="bar"><div class="fill" style="width:10%"></div></div>
+            <div class="val">1M<span>tokens</span></div>
+          </div>
+          <div class="ctx-row">
+            <div class="name">Gemini 3.1 Pro <span class="v">Google</span></div>
+            <div class="bar"><div class="fill" style="width:10%"></div></div>
+            <div class="val">1M<span>tokens</span></div>
+          </div>
+          <div class="ctx-row">
+            <div class="name">Llama 4 Scout <span class="v">Meta · open</span></div>
+            <div class="bar"><div class="fill" style="width:100%; background:linear-gradient(90deg, var(--purple), var(--purple-line))"></div></div>
+            <div class="val" style="color:var(--purple)">10M<span style="color:var(--purple)">largest open</span></div>
+          </div>
+        </div>
+
+        <div class="grid g2 g48">
+          <p class="body" style="font-size:26px; padding-left:28px; border-left:3px solid var(--emerald-line); margin:0">
+            <strong style="color:var(--emerald)">Unlocks:</strong> paste entire books, multi-doc repos, full meeting transcripts — the model reads them all.
+          </p>
+          <p class="body" style="font-size:26px; padding-left:28px; border-left:3px solid var(--border-strong); margin:0">
+            <strong>Still remember:</strong> each new chat is fresh. The model does <em style="color:var(--rose)">not</em> remember last week unless you paste it in.
+          </p>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       14 · KNOWLEDGE CUTOFF
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="14 Knowledge cutoff">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 1 · How AI works</span>
+        <span class="num">14 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">The last date their training data includes</span>
+          <h1 class="title sm">Knowledge cutoff — <em>6 to 12 months ago.</em></h1>
+        </div>
+
+        <div class="grid g3">
+          <div class="card emerald tight" style="text-align:center; padding:36px 28px">
+            <p class="mono" style="font-size:24px; letter-spacing:0.12em; color:var(--emerald)">GPT-5.5</p>
+            <div class="stat" style="align-items:center; margin-top:10px">
+              <span class="n" style="color:var(--text); font-size:64px">Dec 2025</span>
+            </div>
+          </div>
+          <div class="card amber tight" style="text-align:center; padding:36px 28px">
+            <p class="mono" style="font-size:24px; letter-spacing:0.12em; color:var(--amber)">Claude Opus 4.7</p>
+            <div class="stat" style="align-items:center; margin-top:10px">
+              <span class="n" style="color:var(--text); font-size:64px">Early–mid 2025</span>
+            </div>
+          </div>
+          <div class="card indigo tight" style="text-align:center; padding:36px 28px">
+            <p class="mono" style="font-size:24px; letter-spacing:0.12em; color:var(--indigo)">Gemini 3.1 Pro</p>
+            <div class="stat" style="align-items:center; margin-top:10px">
+              <span class="n" style="color:var(--text); font-size:64px">Jan 2025</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid g2">
+          <div class="card teal tight">
+            <div class="h"><span>The workaround</span></div>
+            <p class="body" style="font-size:24px">
+              Most chat tools now <strong>search the web in real time.</strong>
+              Use that for recent news, prices, regulations, breaking events.
+              <span class="dim">For everything else, the cutoff doesn't matter.</span>
+            </p>
+          </div>
+          <div class="card tight">
+            <div class="h" style="color:var(--text-muted)"><span>Useful analogy</span></div>
+            <p class="body" style="font-size:24px">
+              Think of an LLM as <em>a brilliant colleague who just got back
+              from a 6–12 month sabbatical.</em> Sharp, well-read, great judgement —
+              but hasn't seen the news since they left.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       15 · MODULE 1 SUMMARY
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="15 Module 1 summary">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">End of Module 1 · 45 min</span>
+        <span class="num">15 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center; max-width:1500px">
+        <div class="stack s16">
+          <span class="eyebrow">Recap before the break</span>
+          <h1 class="title sm">You now have a mental model.</h1>
+        </div>
+
+        <ul class="checklist" style="font-size:26px; gap:14px">
+          <li><strong>AI ⊃ ML ⊃ DL ⊃ LLM.</strong> When people say “AI” they mean LLM.</li>
+          <li><strong>LLMs predict the next token,</strong> trained on internet-scale text.</li>
+          <li><strong>Transformers + attention</strong> — same engine, also powers image, video, AlphaFold.</li>
+          <li><strong>Hallucinations are real.</strong> Verify in 3 steps: source → exists → says what it claims.</li>
+          <li><strong>Context window is no longer the bottleneck.</strong> 1M tokens is standard.</li>
+          <li><strong>Knowledge cutoff still bites</strong> for recent events. Use web search.</li>
+        </ul>
+
+        <p class="body" style="font-size:26px; text-align:center; color:var(--text); margin-top:8px">
+          <span class="dim">10-minute break.</span> When you come back: <em>the part that changes your work.</em>
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       16 · BREAK
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="16 Break">
+    <div class="break">
+      <div class="core">
+        <span class="pill teal">Break · 10 minutes</span>
+        <div class="countdown">10<span class="unit">MIN</span></div>
+        <p class="body" style="font-size:32px; text-align:center; max-width:900px; color:var(--text)">
+          Open the companion → <em>"one thing I want to remember"</em>
+        </p>
+        <p class="mono dim" style="font-size:24px; letter-spacing:0.12em; margin-top:24px">
+          BACK AT THE TOP OF THE HOUR · QUESTIONS AFTER THE BREAK
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       17 · NEW-A · DAY 1 — WHAT TO TRY FIRST
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="17 Day 1 first task">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · How to use AI</span>
+        <span class="num">17 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Welcome back · the question I get every workshop</span>
+          <h1 class="title sm">Day 1 — <em>what's a good first task?</em></h1>
+          <p class="lede" style="font-size:30px">
+            Pick something you already do, 10–30 minutes, with a <em>draft-then-polish</em> shape.
+            <br><span class="dim">The boring task is where you have a baseline.</span>
+          </p>
+        </div>
+
+        <div class="grid g2 g48" style="align-items:start">
+          <ol class="numlist" style="margin:0">
+            <li><strong>Rewrite a difficult email</strong> you've been putting off.</li>
+            <li><strong>Summarise a long document</strong> you have open right now.</li>
+            <li><strong>Draft a meeting agenda</strong> from a list of topics.</li>
+            <li><strong>Generate interview questions</strong> for a candidate or guest.</li>
+            <li><strong>Prepare for a difficult conversation</strong> — get the AI to role-play it.</li>
+          </ol>
+
+          <div class="card amber" style="align-self:start">
+            <div class="h"><span>Hold onto your task</span></div>
+            <p class="body" style="font-size:26px">
+              Some of you brought a real task from your work, as I asked in the pre-work.
+              <span class="dim">Good.</span> We'll come back to it in <strong>Lab 3</strong> in about 50 minutes.
+            </p>
+            <p class="quote" style="font-size:30px; color:var(--text); margin-top:8px">
+              The most banal task is <em>the most valuable</em> one. Boring is the point.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       18 · TOOLS LANDSCAPE
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="18 Tools landscape">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · How to use AI</span>
+        <span class="num">18 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Where the tools live · 2026</span>
+          <h1 class="title sm">The AI tools landscape.</h1>
+        </div>
+
+        <div class="grid g4 g48">
+          <div class="card teal">
+            <div class="h"><span class="mono">01</span><span>Chat</span></div>
+            <p class="body" style="font-size:24px">
+              <strong>ChatGPT</strong> · <strong>Claude.ai</strong> · <strong>Gemini.</strong>
+              Open browser, type, get a response. No setup. <em>Start here.</em>
+            </p>
+          </div>
+
+          <div class="card indigo">
+            <div class="h"><span class="mono">02</span><span>Search-augmented</span></div>
+            <p class="body" style="font-size:24px">
+              <strong>Perplexity.</strong> ChatGPT and Claude also have built-in web search.
+              Best for research and current events.
+            </p>
+          </div>
+
+          <div class="card amber">
+            <div class="h"><span class="mono">03</span><span>Embedded</span></div>
+            <p class="body" style="font-size:24px">
+              GitHub Copilot · Microsoft Copilot · Notion AI ·
+              <strong>Claude for Excel · PowerPoint · Chrome.</strong>
+              The AI comes to where you already work.
+            </p>
+          </div>
+
+          <div class="card purple">
+            <div class="h"><span class="mono">04</span><span>Agents</span></div>
+            <p class="body" style="font-size:24px">
+              <strong>Claude Code · Cowork · Cursor · Devin.</strong>
+              <br>AI that <em>takes action</em>, not just talks.
+              <br><span class="dim">The acronym: <strong>MCP.</strong></span>
+            </p>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim); margin-top:8px">
+          <em>Practical advice:</em> don't use all of these. Pick <strong>one</strong> chat tool and go deep. Switching costs are zero.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       19 · CHAT INTERFACE ANATOMY
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="19 Chat anatomy">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · How to use AI</span>
+        <span class="num">19 / 37</span>
+      </div>
+
+      <div class="row g48" style="align-items:center">
+        <div class="stack s24" style="flex:1; max-width:780px">
+          <span class="eyebrow">Anatomy of a chat</span>
+          <h1 class="title sm">Deceptively simple.<br>The depth is in <em>how you use it.</em></h1>
+        </div>
+
+        <div class="stack s24" style="flex:1">
+          <div class="card teal tight">
+            <div class="h"><span class="mono">01</span><span>Every new chat is fresh memory</span></div>
+            <p class="body">The model doesn't remember last week. If you want context, <em>you paste it.</em></p>
+          </div>
+          <div class="card indigo tight">
+            <div class="h"><span class="mono">02</span><span>Conversation, not a form</span></div>
+            <p class="body">"Make it shorter." "More formal." "Try again, in Romanian." Each turn builds on the last.</p>
+          </div>
+          <div class="card amber tight">
+            <div class="h"><span class="mono">03</span><span>Attachments work</span></div>
+            <p class="body">PDFs, images, spreadsheets — upload and the model reads them as context. <em>We'll use that in Lab 3.</em></p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       20 · WHAT IS A PROMPT
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="20 What is a prompt">
+    <div class="frame center">
+      <div class="chrome" style="width:100%; align-self:start">
+        <span class="module">Module 2 · How to use AI</span>
+        <span class="num">20 / 37</span>
+      </div>
+
+      <div class="stack s48" style="align-items:center; text-align:center; max-width:1500px">
+        <span class="eyebrow">The most undertrained skill in the workforce right now</span>
+        <h1 class="quote">
+          A prompt is <em>everything you send</em> to the model.<br>
+          The quality of the response is the quality of the prompt.
+        </h1>
+
+        <div class="card teal lg" style="max-width:1200px; text-align:left">
+          <div class="h"><span>Useful frame</span></div>
+          <p class="body" style="font-size:26px">
+            Imagine you're briefing a <strong>brilliant freelancer</strong> who has never met you,
+            doesn't know your company, doesn't know what "done" looks like, and only sees the brief.
+            <em>The quality of their work is the quality of your brief.</em>
+          </p>
+        </div>
+
+        <p class="mono dim" style="font-size:24px; letter-spacing:0.1em">NEXT 40 MIN · FIVE PRINCIPLES FOR WRITING BETTER BRIEFS</p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       21 · PRINCIPLE 1 — BE SPECIFIC
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="21 Be specific">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Principle 1 of 5</span>
+        <span class="num">21 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">Principle 1</span>
+            <h1 class="title sm">Be <em>specific.</em></h1>
+            <p class="body" style="font-size:26px">Vague in, vague out.</p>
+          </div>
+          <span class="pill">01 / 05</span>
+        </div>
+
+        <div class="compare">
+          <div class="col bad">
+            <span class="l">✕ Vague</span>
+            <blockquote>Help me with my email.</blockquote>
+            <p class="body" style="font-size:24px">→ Generic response. Doesn't know who, what, why, or how long.</p>
+          </div>
+          <div class="col good">
+            <span class="l">✓ Specific</span>
+            <blockquote>Rewrite this email to sound <em>more direct.</em> Remove apologetic language. <em>Max five sentences.</em></blockquote>
+            <p class="body" style="font-size:24px">→ Four things to optimise for: <strong>task, audience, format, constraints.</strong></p>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim)">
+          Those four words are actually the framework. Let me draw it out.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       22 · RTFC — flagship slide
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="22 RTFC">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Principle 2 · <span style="color:var(--accent)">flagship</span></span>
+        <span class="num">22 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">If you remember one thing from today</span>
+            <h1 class="title">RTFC.</h1>
+          </div>
+          <span class="pill">02 / 05</span>
+        </div>
+
+        <div class="rtfc-grid">
+          <div class="l">
+            <div class="big">R</div>
+            <div class="lbl">Role</div>
+            <p class="d">Who do you want the model to be? "Act as a senior PM." "Act as a corporate lawyer." Primes a tone and a body of knowledge.</p>
+          </div>
+          <div class="l">
+            <div class="big">T</div>
+            <div class="lbl">Task</div>
+            <p class="d">What specifically should it do? Not "help with my deck" — <em>"Write a one-page brief: problem, solution, metrics, risks."</em></p>
+          </div>
+          <div class="l">
+            <div class="big">F</div>
+            <div class="lbl">Format</div>
+            <p class="d">Shape of the output. Bullets? Table? Email with subject line? 200-word exec summary? Say it.</p>
+          </div>
+          <div class="l">
+            <div class="big">C</div>
+            <div class="lbl">Constraints</div>
+            <p class="d">Boundaries. Word count, tone, audience, things to avoid. <em>"Under 400 words. No jargon. Don't use 'synergy.'"</em></p>
+          </div>
+        </div>
+
+        <div class="card teal tight" style="margin-top:8px">
+          <div class="h"><span>A real working prompt</span></div>
+          <p class="mono" style="font-size:24px; color:var(--text); line-height:1.6">
+            <span style="color:var(--teal)">[Role]</span> Act as a senior product manager at a B2B SaaS startup.
+            <span style="color:var(--teal)">[Task]</span> Write a one-page brief outlining the problem, solution, key metrics, and risks for a new onboarding flow.
+            <span style="color:var(--teal)">[Format]</span> Markdown with four numbered sections.
+            <span style="color:var(--teal)">[Constraints]</span> Under 400 words. Audience is our non-technical CEO. No jargon.
+          </p>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       23 · LAB 1
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="23 Lab 1">
+    <div class="lab">
+      <div class="chrome">
+        <span class="module" style="color:var(--amber)">Lab 1 of 3</span>
+        <span class="num">23 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="label">Lab 1</span>
+            <h1>Vague → Specific.</h1>
+          </div>
+          <span class="timer">⏱ 8 MIN</span>
+        </div>
+
+        <div class="brief">
+          <div class="step">
+            <span class="n">START</span>
+            <span>With this vague prompt: <code>Write something about marketing.</code></span>
+          </div>
+          <div class="step">
+            <span class="n">REWRITE</span>
+            <span>Use <strong style="color:var(--amber)">RTFC.</strong> Any context — your real industry or invented. The point is to feel the structure.</span>
+          </div>
+          <div class="step">
+            <span class="n">RUN</span>
+            <span>In your chosen LLM (ChatGPT or Claude — doesn't matter).</span>
+          </div>
+          <div class="step">
+            <span class="n">PASTE</span>
+            <span>Your <strong>rewritten prompt</strong> into chat. <span class="dim">(Not the model's response — just your prompt.)</span></span>
+          </div>
+        </div>
+
+        <div class="chat-cta">
+          <span class="arrow">→</span>
+          <span>We'll read 2 or 3 aloud. Camera off, chat open. Eight minutes starts now.</span>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       24 · PRINCIPLE 3 — EXAMPLES
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="24 Give examples">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Principle 3 of 5</span>
+        <span class="num">24 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">Principle 3</span>
+            <h1 class="title sm">Give <em>examples.</em></h1>
+            <p class="body" style="font-size:26px">Show, don't just tell. <span class="dim mono" style="font-size:24px">(few-shot prompting)</span></p>
+          </div>
+          <span class="pill">03 / 05</span>
+        </div>
+
+        <div class="compare">
+          <div class="col bad">
+            <span class="l">✕ Tell only</span>
+            <blockquote>Write a meeting title for our Q3 planning session.</blockquote>
+            <p class="body" style="font-size:24px; color:var(--text-muted); font-family:var(--font-mono)">→ "Q3 Planning Session."</p>
+            <p class="body" style="font-size:24px">Generic. Doesn't sound like your team.</p>
+          </div>
+          <div class="col good">
+            <span class="l">✓ Show + tell</span>
+            <blockquote>Write a meeting title for our Q3 planning session.<br><br>
+              Examples of how we name meetings:<br>
+              · "<em>Shipping or Sinking: H1 Retrospective</em>"<br>
+              · "<em>The Money Slide: Investor Prep</em>"
+            </blockquote>
+            <p class="body" style="font-size:24px">→ Now the model knows your voice, not its default.</p>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim)">
+          Especially for <strong>tone, format, voice, style</strong> — <em>show</em> is more efficient than <em>tell.</em>
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       25 · PRINCIPLE 4 — ASK FOR A FORMAT
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="25 Ask for a format">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Principle 4 of 5</span>
+        <span class="num">25 / 37</span>
+      </div>
+
+      <div class="stack s48" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">Principle 4</span>
+            <h1 class="title sm">Ask for a <em>format.</em></h1>
+          </div>
+          <span class="pill">04 / 05</span>
+        </div>
+
+        <div class="card teal lg">
+          <p class="quote" style="font-size:40px; color:var(--text)">
+            Bullets · table · numbered list · JSON ·<br>
+            comparison grid · three-sentence exec summary ·<br>
+            email with subject line.
+          </p>
+          <p class="body" style="font-size:28px; margin-top:20px">
+            The model can produce <strong>almost any format</strong> — but only if you ask.
+          </p>
+          <p class="body" style="font-size:28px; color:var(--text); margin-top:4px">
+            <em>Two seconds in the prompt saves five minutes of reformatting later.</em>
+          </p>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       26 · PRINCIPLE 5 — ITERATE
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="26 Iterate">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Principle 5 of 5</span>
+        <span class="num">26 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow">Principle 5 · the one most people get wrong</span>
+            <h1 class="title sm"><em>Iterate.</em> AI is a conversation, not a vending machine.</h1>
+          </div>
+          <span class="pill">05 / 05</span>
+        </div>
+
+        <div class="turns">
+          <div class="turn" style="border-left-color:var(--text-muted)">
+            <span class="lbl" style="color:var(--text-muted)">Turn 1</span>
+            <span class="body">A generic job description. <span class="sub">"Sounds like every LinkedIn ad."</span></span>
+          </div>
+          <div class="turn" style="border-left-color:var(--indigo)">
+            <span class="lbl" style="color:var(--indigo)">Turn 2</span>
+            <span class="body">"Make it more human. Remove the phrase <em>dynamic environment.</em>" <span class="sub">Better tone, still generic.</span></span>
+          </div>
+          <div class="turn" style="border-left-color:var(--teal)">
+            <span class="lbl" style="color:var(--teal)">Turn 3</span>
+            <span class="body">"Cut responsibilities to max 6 bullets. Add what makes our team unique — remote, 4-day week, no meetings before 10am." <span class="sub">Now it's actually yours.</span></span>
+          </div>
+        </div>
+
+        <div class="card amber tight">
+          <div class="h"><span>Follow-ups to keep in your pocket</span></div>
+          <p class="body" style="font-size:24px">
+            "Make it shorter." · "More formal." · "Add an example." · "Give me three alternatives."
+          </p>
+          <p class="body" style="font-size:24px; color:var(--text); margin-top:4px">
+            <em style="color:var(--amber)">"What's missing?"</em>
+            <span class="dim">— criminally underused. The model surfaces gaps you didn't know existed.</span>
+          </p>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       27 · LAB 2
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="27 Lab 2">
+    <div class="lab">
+      <div class="chrome">
+        <span class="module" style="color:var(--amber)">Lab 2 of 3</span>
+        <span class="num">27 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="label">Lab 2</span>
+            <h1>Three-turn improvement.</h1>
+          </div>
+          <span class="timer">⏱ 12 MIN</span>
+        </div>
+
+        <div class="brief">
+          <div class="step">
+            <span class="n">START</span>
+            <span>Take your <code>RTFC prompt from Lab 1</code> — or start fresh with a new task.</span>
+          </div>
+          <div class="step">
+            <span class="n">TURN 2</span>
+            <span>Run a follow-up that changes the <strong style="color:var(--amber)">format</strong> or length.</span>
+          </div>
+          <div class="step">
+            <span class="n">TURN 3</span>
+            <span>Run a follow-up that changes the <strong style="color:var(--amber)">tone</strong> or audience.</span>
+          </div>
+          <div class="step">
+            <span class="n">TURN 4</span>
+            <span>Ask <code>"what's missing?"</code> — that's where the gold is.</span>
+          </div>
+          <div class="step">
+            <span class="n">DROP</span>
+            <span>One sentence in chat about what changed turn-to-turn.</span>
+          </div>
+        </div>
+
+        <div class="chat-cta">
+          <span class="arrow">→</span>
+          <span>Twelve minutes. Pay attention to how the output evolves.</span>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       28 · USE CASES
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="28 Use cases">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · How to use AI</span>
+        <span class="num">28 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Where AI saves people the most time</span>
+          <h1 class="title sm">Four buckets. Same pattern.</h1>
+        </div>
+
+        <div class="quad">
+          <div class="q">
+            <div class="h">
+              <span class="ico" style="background:var(--teal-soft); color:var(--teal)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4z"/></svg>
+              </span>
+              <span>Writing &amp; comms</span>
+            </div>
+            <div class="items">Email drafts · doc summaries · presentations · translation</div>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:auto">Biggest immediate wins for most of you.</p>
+          </div>
+
+          <div class="q">
+            <div class="h">
+              <span class="ico" style="background:var(--indigo-soft); color:var(--indigo)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+              </span>
+              <span>Research &amp; learning</span>
+            </div>
+            <div class="items">Explain concepts · compare options · meeting prep</div>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:auto">World's most patient tutor.</p>
+          </div>
+
+          <div class="q">
+            <div class="h">
+              <span class="ico" style="background:var(--amber-soft); color:var(--amber)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg>
+              </span>
+              <span>Brainstorming</span>
+            </div>
+            <div class="items">Name generation · devil's advocate · 10× thinking · reframing</div>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:auto">Removes the blank-page problem.</p>
+          </div>
+
+          <div class="q">
+            <div class="h">
+              <span class="ico" style="background:var(--purple-soft); color:var(--purple)">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+              <span>Coding (non-coders too)</span>
+            </div>
+            <div class="items">Spreadsheet formulas · simple scripts · explain code · debug</div>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:auto">"I wish a computer would do this" → it does.</p>
+          </div>
+        </div>
+
+        <p class="quote" style="font-size:34px; text-align:center; color:var(--text); margin-top:8px">
+          The pattern: <em>anything with a draft-then-polish shape.</em><br>
+          Anything tedious. Anything you've been avoiding.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       29 · WHAT AI IS NOT
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="29 Not good at">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Counter-balance</span>
+        <span class="num">29 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow" style="color:var(--rose)">Counter-balance · know the limits</span>
+          <h1 class="title sm">What AI is <em style="color:var(--rose)">NOT</em> good at.</h1>
+        </div>
+
+        <div class="grid g2 g48">
+          <div class="card rose tight">
+            <div class="h"><span class="mono">01</span><span>Not a search engine</span></div>
+            <p class="body" style="font-size:24px">It <em>generates</em> based on training, doesn't <em>look up</em> — unless web search is on. Even then, verify.</p>
+          </div>
+          <div class="card rose tight">
+            <div class="h"><span class="mono">02</span><span>Not a specialist</span></div>
+            <p class="body" style="font-size:24px">Don't take medical, legal, or financial decisions on AI advice without a human professional reviewing.</p>
+          </div>
+          <div class="card rose tight">
+            <div class="h"><span class="mono">03</span><span>Not always logical</span></div>
+            <p class="body" style="font-size:24px">Simple arithmetic, counting letters, spatial reasoning. <em>"How many r's in strawberry"</em> — still weak.</p>
+          </div>
+          <div class="card rose tight">
+            <div class="h"><span class="mono">04</span><span>Not unbiased</span></div>
+            <p class="body" style="font-size:24px">Trained on human text → inherits human biases. Underrepresents some cultures and viewpoints.</p>
+          </div>
+        </div>
+
+        <p class="quote" style="font-size:36px; text-align:center; color:var(--text); margin-top:8px">
+          <em>First draft, not final answer.</em><br>
+          Your judgement makes the output safe to act on.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       30 · PRIVACY
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="30 Privacy">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Privacy</span>
+        <span class="num">30 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow" style="color:var(--rose)">Default assumption</span>
+          <h1 class="title sm">Anything you paste <em style="color:var(--rose)">might be used in training.</em></h1>
+        </div>
+
+        <div class="grid g2 g48">
+          <div class="card rose">
+            <div class="h"><span>✕ Never paste</span></div>
+            <ul class="checklist x" style="font-size:24px; gap:12px">
+              <li>Customer PII</li>
+              <li>Passwords or API keys</li>
+              <li>Company financials (without sign-off)</li>
+              <li>Medical records</li>
+              <li>Proprietary source code (check policy)</li>
+              <li>Anything covered by an NDA</li>
+            </ul>
+          </div>
+
+          <div class="card emerald">
+            <div class="h"><span>✓ Safer options</span></div>
+            <ul class="checklist" style="font-size:24px; gap:12px">
+              <li>Disable chat history (Settings → Data Controls)</li>
+              <li>Claude Free/Pro <em>doesn't train</em> on chats by default</li>
+              <li><strong>ChatGPT Team / Enterprise</strong> — contractually excluded</li>
+              <li><strong>Claude Team / Enterprise</strong> — contractually excluded</li>
+              <li>Anonymise before pasting (<em>"Customer X at Company Y"</em>)</li>
+              <li>Run local: <strong>Ollama</strong>, <strong>LM Studio</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim)">
+          In Lab 3 — <em>anonymise.</em> Practise the discipline from day one.
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       31 · HUMAN IN THE LOOP
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="31 Human in the loop">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · The mental model that matters most</span>
+        <span class="num">31 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Human in the loop</span>
+          <h1 class="title">AI drafts. <em>You decide.</em></h1>
+        </div>
+
+        <div class="grid g2 g48">
+          <div class="card teal">
+            <div class="h"><span>What AI should DRAFT</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:10px">
+              <li>First drafts of documents</li>
+              <li>Research summaries you review</li>
+              <li>Code you test before deploying</li>
+              <li>Options and alternatives</li>
+              <li>Analysis you validate with expertise</li>
+            </ul>
+          </div>
+
+          <div class="card amber">
+            <div class="h"><span>What humans DECIDE</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:10px">
+              <li>Whether the output is accurate</li>
+              <li>Whether it's appropriate to send</li>
+              <li>Ethical and legal responsibility</li>
+              <li>Impact on real people</li>
+              <li>Final approval of anything consequential</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="quote" style="font-size:36px; text-align:center; color:var(--text); margin-top:8px; text-wrap:balance">
+          Your value used to be <span class="dim">"can you write a good email?"</span> — AI can.<br>
+          Your value is now <em>"can you judge whether this email is right?"</em>
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       32 · NEW-B · MCP & CONNECTORS
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="32 MCP and connectors">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Module 2 · Frontier glimpse</span>
+        <span class="num">32 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="eyebrow" style="color:var(--purple)">What's next</span>
+            <h1 class="title sm">AI that <em style="color:var(--purple)">does,</em> not just answers.</h1>
+            <p class="body" style="font-size:26px">The shift from <strong>chat</strong> to <strong>agents</strong> is happening now.</p>
+          </div>
+          <span class="pill purple">MCP</span>
+        </div>
+
+        <div class="grid g2 g48">
+          <div class="card purple">
+            <div class="h"><span>Model Context Protocol</span></div>
+            <p class="body" style="font-size:24px">
+              An <strong>open standard</strong> for connecting LLMs to your tools.
+            </p>
+            <div class="row g24" style="flex-wrap:wrap; gap:10px; margin-top:8px">
+              <span class="model-card"><span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">Gmail</span></span>
+              <span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">Calendar</span>
+              <span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">Slack</span>
+              <span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">Drive</span>
+              <span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">GitHub</span>
+              <span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">Notion</span>
+              <span class="chip" style="font-family:var(--font-mono); font-size:24px; padding:6px 14px; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-strong); color:var(--text-dim)">your databases</span>
+            </div>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:8px">
+              Released by Anthropic late 2024. Adopted across the industry.
+            </p>
+          </div>
+
+          <div class="card tight">
+            <div class="h" style="color:var(--text)"><span>What it unlocks</span></div>
+            <p class="body" style="font-size:24px; font-family:var(--font-mono); color:var(--text); line-height:1.55">
+              <span style="color:var(--purple)">→</span> Pull last week's sales from the CRM and draft the weekly summary.<br><br>
+              <span style="color:var(--purple)">→</span> Find every email about Project Apollo and summarise the thread.<br><br>
+              <span style="color:var(--purple)">→</span> Schedule a 30-min slot with everyone in this Slack channel next week.
+            </p>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim)">
+          You'll hear this acronym a lot in 2026. <em>Now you know what it is.</em>
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       33 · LAB 3 · YOUR REAL TASK
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="33 Lab 3">
+    <div class="lab">
+      <div class="chrome">
+        <span class="module" style="color:var(--amber)">Lab 3 of 3 · the one the course pivots on</span>
+        <span class="num">33 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="row between" style="align-items:end">
+          <div class="stack s16">
+            <span class="label">Lab 3</span>
+            <h1>Your <em style="background:none; -webkit-text-fill-color:initial; color:var(--amber); font-style:normal">real task.</em></h1>
+          </div>
+          <span class="timer">⏱ 20 MIN</span>
+        </div>
+
+        <div class="brief">
+          <div class="step">
+            <span class="n">PICK</span>
+            <span>The task you brought, <strong>or</strong> one of the five starters from earlier.</span>
+          </div>
+          <div class="step">
+            <span class="n">PROMPT</span>
+            <span>Write your prompt using <code>RTFC</code> — Role, Task, Format, Constraints.</span>
+          </div>
+          <div class="step">
+            <span class="n">ITERATE</span>
+            <span>At least <strong>2 follow-up turns.</strong> Include one <code>what's missing?</code></span>
+          </div>
+          <div class="step">
+            <span class="n">SHIP</span>
+            <span>Produce a <strong>real, usable output.</strong> Aim for <em>better than you'd have done without AI</em> — not perfect.</span>
+          </div>
+          <div class="step">
+            <span class="n">SHARE</span>
+            <span>Drop in chat: <code>"My task was X. The biggest surprise was Y."</code></span>
+          </div>
+        </div>
+
+        <div class="row g24" style="align-items:center; flex-wrap:wrap">
+          <span class="pill rose">✕ no real customer data, keys, NDA material</span>
+          <span class="pill emerald">✓ anonymise names &amp; companies</span>
+          <span class="chat-cta" style="margin-left:auto"><span class="arrow">→</span><span>Questions in chat — I'll triage as I see them.</span></span>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       34 · DAILY WORKFLOW
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="34 Daily workflow">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Closing · Make it stick</span>
+        <span class="num">34 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">How to make it stick after you leave today</span>
+          <h1 class="title sm">A small daily workflow.</h1>
+        </div>
+
+        <div class="grid g3 g48">
+          <div class="card teal">
+            <div class="h"><span>Week 1</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:10px">
+              <li>One email per day, drafted with AI</li>
+              <li>One document summarised</li>
+              <li>Ask it to explain one thing you've been avoiding</li>
+            </ul>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:auto">Three small uses a day. That's it.</p>
+          </div>
+          <div class="card indigo">
+            <div class="h"><span>Week 2 onwards</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:10px">
+              <li>Sounding board before decisions</li>
+              <li>Structure your agendas</li>
+              <li>Critique your work before sharing</li>
+            </ul>
+            <p class="body" style="font-size:24px; color:var(--text-muted); margin-top:auto">Expand from there.</p>
+          </div>
+          <div class="card amber">
+            <div class="h"><span>The mindset shift</span></div>
+            <p class="body" style="font-size:24px">
+              Stop asking <span class="dim">"can AI do this?"</span><br><br>
+              Start asking <em>"what would I need to tell a brilliant assistant to help me with this?"</em>
+            </p>
+            <p class="body" style="font-size:24px; color:var(--text); margin-top:auto"><strong>Then type that.</strong> That's the whole game.</p>
+          </div>
+        </div>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       35 · RESOURCES
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="35 Resources">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Closing · Resources</span>
+        <span class="num">35 / 37</span>
+      </div>
+
+      <div class="stack s32" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Where to keep learning</span>
+          <h1 class="title sm">Three buckets.</h1>
+        </div>
+
+        <div class="grid g3 g48">
+          <div class="card teal">
+            <div class="h"><span>Tools to try · free</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:12px">
+              <li><strong>claude.ai</strong></li>
+              <li><strong>chatgpt.com</strong></li>
+              <li><strong>gemini.google.com</strong></li>
+              <li><strong>perplexity.ai</strong></li>
+              <li>Free tiers are enough to start</li>
+            </ul>
+          </div>
+          <div class="card indigo">
+            <div class="h"><span>Long-form · go deeper</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:12px">
+              <li><em>Co-Intelligence</em> — Ethan Mollick</li>
+              <li><strong>learnprompting.org</strong></li>
+              <li>Anthropic's prompt engineering guide</li>
+              <li>OpenAI cookbook (technical)</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <div class="h"><span>Stay current · monthly</span></div>
+            <ul class="checklist dot" style="font-size:24px; gap:12px">
+              <li><em>One Useful Thing</em> — Mollick newsletter</li>
+              <li><em>The Pragmatic Engineer</em> AI section</li>
+              <li><em>Latent Space</em> podcast</li>
+              <li>Check in <strong>once a month</strong>, not daily</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:24px; text-align:center; color:var(--text-dim)">
+          Reps first, theory second. <em>Use what we covered today for a month before you take an advanced course.</em>
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       36 · NEW-C · COMMITMENT
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="36 Your commitment">
+    <div class="frame">
+      <div class="chrome">
+        <span class="module">Closing · The last working moment</span>
+        <span class="num">36 / 37</span>
+      </div>
+
+      <div class="stack s48" style="align-self:center">
+        <div class="stack s16">
+          <span class="eyebrow">Open the companion · find the commitment field</span>
+          <h1 class="title">Type your <em>one-week commitment.</em></h1>
+        </div>
+
+        <div class="card teal lg" style="background:linear-gradient(135deg, rgba(20,184,166,0.06), rgba(99,102,241,0.04))">
+          <p class="quote" style="font-size:54px; color:var(--text); line-height:1.2">
+            "In the next 7 days,<br>
+            I will use AI to <em style="color:var(--teal)">__________________________.</em>"
+          </p>
+          <div class="row g48" style="align-items:baseline; margin-top:16px">
+            <div class="stack s8" style="flex:1">
+              <p class="kicker" style="color:var(--rose)">✕ DOESN'T WORK</p>
+              <p class="body" style="font-size:24px; color:var(--text)">"I'll use AI more."</p>
+            </div>
+            <div class="stack s8" style="flex:1.4">
+              <p class="kicker" style="color:var(--emerald)">✓ WORKS</p>
+              <p class="body" style="font-size:24px; color:var(--text)">
+                "I'll use <strong>Claude</strong> to draft my <strong>weekly Monday update.</strong>"<br>
+                "I'll use <strong>ChatGPT</strong> to prep for my <strong>Wednesday 1:1.</strong>"
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p class="body" style="font-size:26px; text-align:center; color:var(--text-dim)">
+          The companion saves it locally. <em>I'll send a check-in email in 7 days.</em>
+        </p>
+      </div>
+
+      <div></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       37 · THANK YOU
+       ════════════════════════════════════════════════════════════ -->
+  <section data-label="37 Thank you">
+    <div class="frame center">
+      <div class="chrome" style="width:100%; align-self:start">
+        <span class="module">Closing</span>
+        <span class="num">37 / 37</span>
+      </div>
+
+      <div class="stack s48" style="align-items:center; text-align:center; max-width:1500px">
+        <p class="closing">
+          The best AI prompt you'll ever write<br>
+          is <em>the next one.</em>
+        </p>
+
+        <div class="card tight" style="background:transparent; border:1px solid var(--border-strong); padding:32px 44px; min-width:1100px">
+          <p class="kicker" style="text-align:left; margin-bottom:18px">WHAT WE DID TODAY</p>
+          <ul class="checklist" style="font-size:24px; gap:12px; text-align:left">
+            <li>Built a mental model of how LLMs work</li>
+            <li>Five principles · three labs</li>
+            <li>One real output, produced just now</li>
+            <li>One written commitment</li>
+          </ul>
+        </div>
+
+        <p class="body" style="font-size:24px; color:var(--text-dim)">
+          In your inbox tomorrow: recording · slides · workbook · companion link · T+7 check-in
+        </p>
+      </div>
+
+      <p class="mono" style="color:var(--accent); font-size:24px; letter-spacing:0.14em; align-self:end; justify-self:center">
+        AI-COURSES.BADITA.ORG · THANK YOU
+      </p>
+    </div>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script>
+  window.DECK_TWEAKS = /*EDITMODE-BEGIN*/{
+    "accent": "teal",
+    "density": "comfortable",
+    "showChrome": true,
+    "showNums": true,
+    "showRail": false
+  }/*EDITMODE-END*/;
+</script>
+<script src="tweaks.js"></script>
+</body>
+</html>

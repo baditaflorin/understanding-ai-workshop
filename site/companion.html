@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Understanding AI &amp; LLMs — Workshop Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #0a0e1a;
+    --bg-card: #0f1626;
+    --bg-card-hover: #131b2e;
+    --border: rgba(148, 163, 184, 0.12);
+    --border-strong: rgba(148, 163, 184, 0.24);
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --text-muted: #64748b;
+    --teal: #14b8a6;
+    --teal-soft: rgba(20, 184, 166, 0.12);
+    --indigo: #6366f1;
+    --indigo-soft: rgba(99, 102, 241, 0.12);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.12);
+    --rose: #f43f5e;
+    --rose-soft: rgba(244, 63, 94, 0.10);
+    --emerald: #10b981;
+    --emerald-soft: rgba(16, 185, 129, 0.12);
+    --purple: #a855f7;
+    --purple-soft: rgba(168, 85, 247, 0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 0%, rgba(99, 102, 241, 0.08), transparent),
+      radial-gradient(ellipse 70% 50% at 90% 30%, rgba(20, 184, 166, 0.06), transparent),
+      var(--bg-deep);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    background: linear-gradient(135deg, #5eead4, #818cf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    margin: 4px 0 0;
+  }
+
+  .timer-cluster {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--teal);
+    background: var(--teal-soft);
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    min-width: 110px;
+    text-align: center;
+  }
+
+  .timer.idle { color: var(--text-muted); background: rgba(100, 116, 139, 0.08); border-color: var(--border); }
+  .timer .label { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+  .timer-btn {
+    background: var(--teal);
+    color: #0a0e1a;
+    border: none;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: filter 0.15s;
+  }
+
+  .timer-btn:hover { filter: brightness(1.1); }
+
+  .timer-btn.secondary {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border-strong);
+  }
+
+  .timer-btn.secondary:hover { color: var(--text); border-color: var(--text-dim); }
+
+  /* PHASE INDICATOR */
+  .phase-bar {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .phase-pill {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--indigo);
+    background: var(--indigo-soft);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+  }
+
+  .phase-message {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .tab {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    padding: 10px 16px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* SECTIONS */
+  section {
+    margin-bottom: 36px;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+
+  .lede {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin: 0 0 20px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+    transition: border-color 0.2s;
+  }
+
+  .card.teal { border-color: rgba(20, 184, 166, 0.35); }
+  .card.indigo { border-color: rgba(99, 102, 241, 0.35); }
+  .card.amber { border-color: rgba(245, 158, 11, 0.35); }
+  .card.rose { border-color: rgba(244, 63, 94, 0.35); }
+  .card.emerald { border-color: rgba(16, 185, 129, 0.35); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .card-tag {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .card-tag.teal { color: var(--teal); }
+  .card-tag.indigo { color: var(--indigo); }
+  .card-tag.amber { color: var(--amber); }
+
+  /* LAB CARDS */
+  .lab-card {
+    position: relative;
+  }
+
+  .lab-locked {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+  }
+
+  .lab-locked-icon {
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  .reveal-btn {
+    background: var(--indigo);
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: filter 0.15s;
+  }
+
+  .reveal-btn:hover { filter: brightness(1.15); }
+
+  .lab-content { display: none; }
+  .lab-content.revealed { display: block; }
+
+  .lab-brief {
+    background: rgba(99, 102, 241, 0.05);
+    border-left: 3px solid var(--indigo);
+    padding: 14px 16px;
+    border-radius: 4px;
+    margin: 10px 0 16px;
+    font-size: 0.92rem;
+  }
+
+  .lab-brief strong { color: var(--text); }
+  .lab-brief code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88em;
+    background: rgba(20, 184, 166, 0.1);
+    color: var(--teal);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* FORMS */
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 11px 14px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.15s;
+  }
+
+  textarea {
+    min-height: 92px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.88rem;
+  }
+
+  textarea.short { min-height: 60px; }
+  textarea.tall { min-height: 140px; }
+
+  textarea:focus, input[type="text"]:focus, select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.12);
+  }
+
+  .form-row {
+    margin-bottom: 14px;
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .form-grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .save-indicator {
+    font-size: 0.75rem;
+    color: var(--emerald);
+    margin-top: 6px;
+    min-height: 14px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .save-indicator.visible { opacity: 1; }
+
+  /* BUTTONS */
+  .btn {
+    background: var(--teal);
+    color: #0a0e1a;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+
+  .btn:hover { filter: brightness(1.1); }
+
+  .btn.outline {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn.outline:hover { color: var(--text); border-color: var(--text-dim); }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* SYSTEM PROMPT OUTPUT */
+  .prompt-output {
+    background: var(--bg-deep);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 60px;
+    word-wrap: break-word;
+  }
+
+  .prompt-output.empty {
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* COMMITMENT */
+  .commitment-card {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.06), rgba(99, 102, 241, 0.04));
+    border: 1px solid rgba(20, 184, 166, 0.3);
+    border-radius: var(--radius);
+    padding: 26px;
+    margin-bottom: 20px;
+  }
+
+  .commitment-prompt {
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .commitment-prompt em {
+    color: var(--teal);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* RESOURCES */
+  .resource-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 720px) {
+    .resource-grid { grid-template-columns: 1fr; }
+  }
+
+  .resource-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .resource-card h4 {
+    font-size: 0.92rem;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+
+  .resource-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 0.86rem;
+  }
+
+  .resource-card li { margin-bottom: 6px; color: var(--text-dim); }
+
+  .resource-card a {
+    color: var(--teal);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .resource-card a:hover { text-decoration: underline; }
+
+  /* FRAMEWORK CARDS */
+  .framework-block {
+    margin-bottom: 14px;
+  }
+
+  .framework-block strong {
+    color: var(--teal);
+    font-weight: 600;
+  }
+
+  .framework-block.indigo strong { color: var(--indigo); }
+  .framework-block.amber strong { color: var(--amber); }
+  .framework-block.emerald strong { color: var(--emerald); }
+
+  .framework-block p {
+    color: var(--text-dim);
+    margin: 4px 0 0;
+    font-size: 0.92rem;
+  }
+
+  /* FOOTER */
+  footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  footer .privacy-note {
+    margin-bottom: 12px;
+  }
+
+  .reset-btn {
+    background: none;
+    color: var(--rose);
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .reset-btn:hover { background: var(--rose-soft); }
+
+  /* UTILITY */
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.88em; }
+  .text-dim { color: var(--text-dim); }
+  .text-small { font-size: 0.85rem; }
+  .mb-2 { margin-bottom: 16px; }
+
+  .scroll-target { scroll-margin-top: 20px; }
+
+  /* PRINT */
+  @media print {
+    body { background: white; color: black; }
+    .timer-cluster, .tabs, .reveal-btn, .btn, .reset-btn { display: none; }
+    .tab-content { display: block !important; }
+    .lab-content { display: block !important; }
+    .lab-locked { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <h1>Understanding AI &amp; LLMs</h1>
+    <p>Workshop companion · Florin Bădiță · ai-courses.badita.org</p>
+  </div>
+  <div class="timer-cluster">
+    <div id="timer" class="timer idle">
+      <span class="label">Session</span>
+      <span id="timerDisplay">—:—</span>
+    </div>
+    <button id="timerToggle" class="timer-btn">Start</button>
+  </div>
+</header>
+
+<!-- PHASE INDICATOR -->
+<div class="phase-bar" id="phaseBar" style="display:none">
+  <span class="phase-pill" id="phasePill">Welcome</span>
+  <div class="phase-message" id="phaseMessage">The session is starting. Listen, then capture below.</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" role="tablist">
+  <button class="tab active" data-tab="now">Now</button>
+  <button class="tab" data-tab="labs">Labs</button>
+  <button class="tab" data-tab="prompt-builder">Prompt Builder</button>
+  <button class="tab" data-tab="commitment">Commitment</button>
+  <button class="tab" data-tab="frameworks">Frameworks</button>
+  <button class="tab" data-tab="resources">Resources</button>
+</div>
+
+<!-- NOW TAB -->
+<div class="tab-content active" id="now">
+  <section>
+    <h2>Welcome — keep this open during the session</h2>
+    <p class="lede">This companion is your live working surface. The labs reveal on cue, your commitment saves automatically, and nothing leaves your browser. Refresh-safe, offline-safe, private.</p>
+
+    <div class="card teal">
+      <h3>Quick capture</h3>
+      <p class="text-dim text-small">Jot anything worth remembering during the session. Auto-saves to your browser. Don't worry about being neat.</p>
+      <textarea id="captureNotes" class="tall" placeholder="The thing I want to remember..."></textarea>
+      <div class="save-indicator" id="captureNotesSaved">✓ saved</div>
+    </div>
+
+    <div class="card">
+      <h3>How to use this companion</h3>
+      <ul style="color: var(--text-dim); font-size: 0.92rem; padding-left: 20px; line-height: 1.75;">
+        <li>Start the timer when the workshop begins. The phase indicator will follow along.</li>
+        <li>Three labs unlock during Module 2. Florin will say <em>"reveal Lab 1"</em>, etc.</li>
+        <li>The Prompt Builder tab gives you a starter system prompt to use after the workshop.</li>
+        <li>The Commitment tab is where you write your one-week behaviour change. Type it before you log off.</li>
+        <li>Everything saves locally to your browser. Use the same browser to come back.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- LABS TAB -->
+<div class="tab-content" id="labs">
+
+  <section>
+    <h2>Three live labs</h2>
+    <p class="lede">Each lab unlocks when Florin says so. The reveal button is a synchronisation tool, not a lock — but please wait for the cue so the cohort moves together.</p>
+  </section>
+
+  <!-- LAB 1 -->
+  <section class="scroll-target" id="lab1Section">
+    <div class="card lab-card indigo">
+      <div class="card-header">
+        <span class="card-tag indigo">Lab 1 · 8 minutes</span>
+        <h3 style="margin:0">Vague → Specific</h3>
+      </div>
+
+      <div class="lab-locked" id="lab1Locked">
+        <div class="lab-locked-icon">🔒</div>
+        <p>This lab unlocks when Florin says <em>"reveal Lab 1"</em>.</p>
+        <button class="reveal-btn" onclick="revealLab(1)">I'm ready — reveal Lab 1</button>
+      </div>
+
+      <div class="lab-content" id="lab1Content">
+        <div class="lab-brief">
+          <strong>Start with this vague prompt:</strong><br>
+          <code>Write something about marketing.</code><br><br>
+          <strong>Rewrite it using RTFC</strong> — Role · Task · Format · Constraints.<br>
+          Pick any context — your real industry, or invent one.<br>
+          Run it in your LLM. Then paste your <em>rewritten prompt</em> into the workshop chat.
+        </div>
+
+        <div class="form-row">
+          <label>Your RTFC rewrite</label>
+          <textarea id="lab1Prompt" class="tall" placeholder="Role: Act as a...&#10;Task: Write a...&#10;Format: ...&#10;Constraints: ..."></textarea>
+          <div class="save-indicator" id="lab1PromptSaved">✓ saved</div>
+        </div>
+
+        <div class="form-row">
+          <label>What did you notice? (optional reflection)</label>
+          <textarea id="lab1Reflection" class="short" placeholder="The hardest RTFC element to write was..."></textarea>
+          <div class="save-indicator" id="lab1ReflectionSaved">✓ saved</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB 2 -->
+  <section class="scroll-target" id="lab2Section">
+    <div class="card lab-card indigo">
+      <div class="card-header">
+        <span class="card-tag indigo">Lab 2 · 12 minutes</span>
+        <h3 style="margin:0">Three-turn improvement</h3>
+      </div>
+
+      <div class="lab-locked" id="lab2Locked">
+        <div class="lab-locked-icon">🔒</div>
+        <p>This lab unlocks when Florin says <em>"reveal Lab 2"</em>.</p>
+        <button class="reveal-btn" onclick="revealLab(2)">I'm ready — reveal Lab 2</button>
+      </div>
+
+      <div class="lab-content" id="lab2Content">
+        <div class="lab-brief">
+          Take your Lab 1 prompt or start fresh. Run three follow-up turns:<br><br>
+          <strong>Turn 2</strong> — change the format or length<br>
+          <strong>Turn 3</strong> — change the tone or audience<br>
+          <strong>Turn 4</strong> — ask <code>What's missing?</code><br><br>
+          Drop one sentence in the workshop chat about what changed.
+        </div>
+
+        <div class="form-row">
+          <label>What changed across the three turns? (one sentence per turn)</label>
+          <textarea id="lab2Notes" class="tall" placeholder="Turn 2 →&#10;Turn 3 →&#10;Turn 4 →"></textarea>
+          <div class="save-indicator" id="lab2NotesSaved">✓ saved</div>
+        </div>
+
+        <div class="form-row">
+          <label>Which turn produced the biggest improvement?</label>
+          <select id="lab2Best">
+            <option value="">— pick one —</option>
+            <option value="1">Turn 1 (the initial RTFC)</option>
+            <option value="2">Turn 2 (format / length change)</option>
+            <option value="3">Turn 3 (tone / audience change)</option>
+            <option value="4">Turn 4 (what's missing?)</option>
+          </select>
+          <div class="save-indicator" id="lab2BestSaved">✓ saved</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB 3 -->
+  <section class="scroll-target" id="lab3Section">
+    <div class="card lab-card teal">
+      <div class="card-header">
+        <span class="card-tag teal">Lab 3 · 20 minutes · the lab</span>
+        <h3 style="margin:0">Your real task</h3>
+      </div>
+
+      <div class="lab-locked" id="lab3Locked">
+        <div class="lab-locked-icon">🔒</div>
+        <p>This lab unlocks when Florin says <em>"reveal Lab 3"</em>.</p>
+        <button class="reveal-btn" onclick="revealLab(3)">I'm ready — reveal Lab 3</button>
+      </div>
+
+      <div class="lab-content" id="lab3Content">
+        <div class="lab-brief">
+          The real task you brought, or pick a starter:
+          <ol style="margin: 8px 0 8px 18px; padding: 0;">
+            <li>Rewrite a difficult email</li>
+            <li>Summarise a long document you have open</li>
+            <li>Draft a meeting agenda</li>
+            <li>Generate interview questions</li>
+            <li>Role-play a difficult conversation</li>
+          </ol>
+          <strong>Anonymise first</strong> — change customer names, financials, anything sensitive.<br>
+          Use RTFC. Iterate at least twice. Land a usable output.
+        </div>
+
+        <div class="form-row">
+          <label>The task in one sentence</label>
+          <input type="text" id="lab3Task" placeholder="I'm using AI to...">
+          <div class="save-indicator" id="lab3TaskSaved">✓ saved</div>
+        </div>
+
+        <div class="form-row">
+          <label>Anonymisation check</label>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" id="lab3Anon" style="width:auto; transform:scale(1.2)">
+            <label for="lab3Anon" style="margin:0; cursor:pointer; color:var(--text);">I've removed any PII, NDA-covered content, or sensitive data.</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Your final prompt (RTFC, after iteration)</label>
+          <textarea id="lab3Prompt" class="tall" placeholder="Role: ...&#10;Task: ...&#10;Format: ...&#10;Constraints: ..."></textarea>
+          <div class="save-indicator" id="lab3PromptSaved">✓ saved</div>
+        </div>
+
+        <div class="form-row">
+          <label>The biggest surprise</label>
+          <textarea id="lab3Surprise" class="short" placeholder="The thing I didn't expect was..."></textarea>
+          <div class="save-indicator" id="lab3SurpriseSaved">✓ saved</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- PROMPT BUILDER TAB -->
+<div class="tab-content" id="prompt-builder">
+  <section>
+    <h2>System prompt builder</h2>
+    <p class="lede">A starter <code class="mono">system prompt</code> tailored to your role. Use it in any LLM that supports system prompts (Claude, ChatGPT custom instructions, the OpenAI API). Edit, save, refine over time.</p>
+
+    <div class="card">
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>Your role (what you do)</label>
+          <input type="text" id="spRole" placeholder="e.g. founder of a B2B fintech, OR civic activist running anti-corruption campaigns, OR research analyst at a hedge fund">
+        </div>
+        <div class="form-row">
+          <label>Your audience (who reads your outputs)</label>
+          <input type="text" id="spAudience" placeholder="e.g. non-technical executives, OR investigative journalists, OR engineering leads">
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>Tone preferences</label>
+          <input type="text" id="spTone" placeholder="e.g. direct and concise, no corporate jargon, slightly informal">
+        </div>
+        <div class="form-row">
+          <label>Format defaults</label>
+          <input type="text" id="spFormat" placeholder="e.g. bullets for analysis, prose for emails, tables for comparisons">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Things to always do</label>
+        <textarea id="spAlways" class="short" placeholder="e.g. cite sources for any specific claim · ask clarifying questions before long outputs · show your reasoning"></textarea>
+      </div>
+
+      <div class="form-row">
+        <label>Things to never do</label>
+        <textarea id="spNever" class="short" placeholder="e.g. don't apologise or hedge unnecessarily · don't use the word 'leverage' · don't add caveats unless I ask"></textarea>
+      </div>
+
+      <div class="form-row">
+        <label>One real example of how I want responses to feel (optional)</label>
+        <textarea id="spExample" class="short" placeholder="Paste a snippet of writing in your voice, or describe the vibe..."></textarea>
+      </div>
+
+      <h3 style="margin-top: 24px;">Your generated system prompt</h3>
+      <div class="prompt-output empty" id="spOutput">Fill in the fields above. Your starter system prompt will appear here.</div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="copySystemPrompt()">📋 Copy to clipboard</button>
+        <button class="btn outline" onclick="regenerateSystemPrompt()">↻ Regenerate</button>
+      </div>
+      <div class="save-indicator" id="spCopied" style="margin-top: 10px;">✓ copied</div>
+    </div>
+
+    <div class="card amber">
+      <h3>How to use this</h3>
+      <ul style="color: var(--text-dim); font-size: 0.92rem; padding-left: 20px; line-height: 1.75;">
+        <li><strong style="color:var(--text)">Claude.ai</strong> → Settings → Custom Instructions → paste it there.</li>
+        <li><strong style="color:var(--text)">ChatGPT</strong> → Settings → Personalization → Custom Instructions.</li>
+        <li><strong style="color:var(--text)">Claude API or any developer tool</strong> → use it as the <code class="mono">system</code> message.</li>
+        <li>It applies to <em>every</em> conversation, so be conservative with strong constraints.</li>
+        <li>Coaching-tier participants: bring this draft to your 1:1 and we'll refine it together.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- COMMITMENT TAB -->
+<div class="tab-content" id="commitment">
+  <section>
+    <h2>Your one-week commitment</h2>
+    <p class="lede">The single best predictor of whether you'll use what you learned today is whether you write down a specific commitment <em>now</em>. Not "I'll use AI more." Something specific you'll do in the next 7 days.</p>
+
+    <div class="commitment-card">
+      <p class="commitment-prompt">In the next 7 days, <em>I will use AI to</em>...</p>
+      <textarea id="commitmentText" class="tall" placeholder="Pick something small. Pick something boring. Pick something you'd do anyway, and now you'll do with AI instead.&#10;&#10;Examples:&#10;• Draft my weekly Monday update using Claude on Sunday evening&#10;• Use ChatGPT to prep for every 1:1 this week&#10;• Summarise every long doc I open instead of skimming"></textarea>
+      <div class="save-indicator" id="commitmentSaved">✓ saved · you can come back to this anytime</div>
+    </div>
+
+    <div class="card emerald">
+      <h3>What happens next</h3>
+      <ul style="color: var(--text-dim); font-size: 0.92rem; padding-left: 20px; line-height: 1.75;">
+        <li><strong style="color:var(--text)">Tomorrow</strong> — recording, slides, and workbook in your inbox.</li>
+        <li><strong style="color:var(--text)">In 7 days</strong> — a one-question check-in email from Florin: <em>"Did you use AI for something this week?"</em> Even one sentence is enough.</li>
+        <li><strong style="color:var(--text)">In 21 days</strong> — a small prompt-of-the-week pack.</li>
+        <li><strong style="color:var(--text)">In 30 days</strong> — invite to a free 30-minute cohort retrospective call.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- FRAMEWORKS TAB -->
+<div class="tab-content" id="frameworks">
+  <section>
+    <h2>The frameworks — your reference</h2>
+    <p class="lede">The two things every participant has tape-marked a month later.</p>
+
+    <div class="card teal">
+      <h3>RTFC — the prompt framework</h3>
+      <p class="text-dim text-small" style="margin-bottom:14px">When you write a prompt for anything that matters, run through these four:</p>
+
+      <div class="framework-block">
+        <strong>R · Role</strong>
+        <p>Who do you want the model to be? <em class="text-dim">"Act as a senior product manager."</em> <em class="text-dim">"Act as a skeptical investor."</em></p>
+      </div>
+      <div class="framework-block indigo">
+        <strong>T · Task</strong>
+        <p>What specifically should it do? Not <em>"help me"</em> — <em class="text-dim">"Write a one-page brief outlining the problem, solution, key metrics, and risks."</em></p>
+      </div>
+      <div class="framework-block amber">
+        <strong>F · Format</strong>
+        <p>What shape? Bullets, table, JSON, email, three-sentence summary. Always say it.</p>
+      </div>
+      <div class="framework-block emerald">
+        <strong>C · Constraints</strong>
+        <p>Word count, tone, audience, things to avoid. <em class="text-dim">"Under 400 words. No jargon. For a non-technical CEO."</em></p>
+      </div>
+    </div>
+
+    <div class="card rose" style="border-color: rgba(244, 63, 94, 0.35)">
+      <h3>The 3-step verify protocol</h3>
+      <p class="text-dim text-small" style="margin-bottom:14px">When the model gives you a specific fact — citation, statistic, date, quote — anything you'd defend in a meeting:</p>
+      <ol style="color: var(--text); padding-left: 22px; line-height: 1.8;">
+        <li><strong>Ask the model to cite its source.</strong></li>
+        <li><strong>Check the source exists.</strong> Search for it. Open it.</li>
+        <li><strong>Check the source says what the model claims.</strong></li>
+      </ol>
+      <p class="text-dim text-small" style="margin-top:10px"><em>Step 3 catches what step 2 misses.</em></p>
+    </div>
+
+    <div class="card">
+      <h3>The 5 prompting principles</h3>
+      <ol style="color: var(--text-dim); padding-left: 22px; line-height: 1.85; font-size: 0.93rem;">
+        <li><strong style="color:var(--text)">Be specific.</strong> Vague in, vague out.</li>
+        <li><strong style="color:var(--text)">Add context.</strong> Use RTFC.</li>
+        <li><strong style="color:var(--text)">Give examples.</strong> Show, don't just tell.</li>
+        <li><strong style="color:var(--text)">Ask for a format.</strong> Two seconds saves five minutes.</li>
+        <li><strong style="color:var(--text)">Iterate.</strong> Best outputs come on turn 2 or 3. Useful follow-ups: <em>"Make it shorter."</em> <em>"More formal."</em> <em>"What's missing?"</em></li>
+      </ol>
+    </div>
+
+    <div class="card amber">
+      <h3>Privacy — what never to paste</h3>
+      <ul style="color: var(--text-dim); padding-left: 22px; line-height: 1.75; font-size: 0.92rem;">
+        <li>Customer or patient PII</li>
+        <li>Passwords, API keys, secrets</li>
+        <li>Company financial data not yet public</li>
+        <li>Proprietary source code</li>
+        <li>Anything covered by NDA</li>
+      </ul>
+      <p class="text-small text-dim" style="margin-top:12px">Safer: anonymise first, disable chat history, use Team/Enterprise plans, or run local models via Ollama.</p>
+    </div>
+  </section>
+</div>
+
+<!-- RESOURCES TAB -->
+<div class="tab-content" id="resources">
+  <section>
+    <h2>Resources</h2>
+    <p class="lede">Curated tightly. Everything here earns its place.</p>
+
+    <div class="resource-grid">
+      <div class="resource-card">
+        <h4>Tools to try (free tiers)</h4>
+        <ul>
+          <li><a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> — Claude (Anthropic)</li>
+          <li><a href="https://chat.openai.com" target="_blank" rel="noopener">chat.openai.com</a> — ChatGPT (OpenAI)</li>
+          <li><a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a> — Gemini (Google)</li>
+          <li><a href="https://perplexity.ai" target="_blank" rel="noopener">perplexity.ai</a> — AI + web search</li>
+          <li><a href="https://ollama.ai" target="_blank" rel="noopener">ollama.ai</a> — run models locally</li>
+        </ul>
+      </div>
+
+      <div class="resource-card">
+        <h4>To go deeper (books)</h4>
+        <ul>
+          <li><em>Co-Intelligence</em> by Ethan Mollick</li>
+          <li><em>The Coming Wave</em> by Mustafa Suleyman</li>
+          <li><em>AI Engineering</em> by Chip Huyen</li>
+        </ul>
+      </div>
+
+      <div class="resource-card">
+        <h4>To stay current (low-noise)</h4>
+        <ul>
+          <li><strong>Stratechery</strong> — Ben Thompson (paid)</li>
+          <li><strong>Import AI</strong> — Jack Clark (free, weekly)</li>
+          <li><strong>The Rundown AI</strong> — daily, lighter</li>
+        </ul>
+      </div>
+
+      <div class="resource-card">
+        <h4>To go technical (video, free)</h4>
+        <ul>
+          <li><strong>3Blue1Brown</strong> — neural networks series, YouTube</li>
+          <li><strong>Andrej Karpathy</strong> — "Let's build GPT", YouTube</li>
+          <li><a href="https://fast.ai" target="_blank" rel="noopener">fast.ai</a> — hands-on, opinionated</li>
+        </ul>
+      </div>
+
+      <div class="resource-card">
+        <h4>Prompt engineering</h4>
+        <ul>
+          <li><a href="https://learnprompting.org" target="_blank" rel="noopener">learnprompting.org</a> — free, structured</li>
+          <li><a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview" target="_blank" rel="noopener">Anthropic's prompting guide</a></li>
+        </ul>
+      </div>
+
+      <div class="resource-card">
+        <h4>Next from Florin</h4>
+        <ul>
+          <li><strong>Advanced ChatGPT &amp; LLMs</strong> — attention, RLHF, RAG, embeddings, agents, MCP</li>
+          <li><a href="https://ai-courses.badita.org" target="_blank" rel="noopener">ai-courses.badita.org</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="privacy-note">Everything you type in this companion is stored only in your browser (localStorage). Nothing is uploaded, sent, or shared.</p>
+  <p class="text-small text-dim" style="margin-bottom:18px">If you clear your browser data or use a different device, your notes won't carry over.</p>
+  <button class="reset-btn" onclick="resetAll()">Clear all my data</button>
+  <p class="text-small text-muted" style="margin-top: 24px;">© 2026 Florin Bădiță · ai-courses.badita.org</p>
+</footer>
+
+</div><!-- /container -->
+
+<script>
+'use strict';
+
+// ============================================================================
+// STORAGE LAYER — single source of truth, all keys prefixed
+// ============================================================================
+
+const STORAGE_PREFIX = 'aiworkshop_';
+const FIELDS = [
+  'captureNotes',
+  'lab1Prompt', 'lab1Reflection',
+  'lab2Notes', 'lab2Best',
+  'lab3Task', 'lab3Anon', 'lab3Prompt', 'lab3Surprise',
+  'spRole', 'spAudience', 'spTone', 'spFormat', 'spAlways', 'spNever', 'spExample',
+  'commitmentText',
+  'lab1Revealed', 'lab2Revealed', 'lab3Revealed',
+  'sessionStartedAt',
+  'activeTab'
+];
+
+function storageGet(key) {
+  try { return localStorage.getItem(STORAGE_PREFIX + key); }
+  catch (e) { return null; }
+}
+
+function storageSet(key, val) {
+  try { localStorage.setItem(STORAGE_PREFIX + key, val); }
+  catch (e) { /* private mode or quota — fail silently */ }
+}
+
+function storageRemove(key) {
+  try { localStorage.removeItem(STORAGE_PREFIX + key); }
+  catch (e) {}
+}
+
+// ============================================================================
+// FIELD BINDING — auto-save and restore
+// ============================================================================
+
+function bindField(id, indicatorId) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  // Restore
+  const saved = storageGet(id);
+  if (saved !== null) {
+    if (el.type === 'checkbox') {
+      el.checked = saved === 'true';
+    } else {
+      el.value = saved;
+    }
+  }
+
+  // Save on change with debounce
+  let timer = null;
+  const indicator = indicatorId ? document.getElementById(indicatorId) : null;
+
+  const save = function() {
+    const val = el.type === 'checkbox' ? String(el.checked) : el.value;
+    storageSet(id, val);
+    if (indicator) {
+      indicator.classList.add('visible');
+      clearTimeout(timer);
+      timer = setTimeout(function() { indicator.classList.remove('visible'); }, 1500);
+    }
+    if (id.startsWith('sp')) regenerateSystemPrompt();
+  };
+
+  el.addEventListener('input', save);
+  el.addEventListener('change', save);
+}
+
+// Bind every field
+FIELDS.forEach(function(id) {
+  if (id === 'lab1Revealed' || id === 'lab2Revealed' || id === 'lab3Revealed') return;
+  if (id === 'sessionStartedAt' || id === 'activeTab') return;
+  bindField(id, id + 'Saved');
+});
+
+// ============================================================================
+// TABS
+// ============================================================================
+
+const tabs = document.querySelectorAll('.tab');
+const tabContents = document.querySelectorAll('.tab-content');
+
+function activateTab(tabName) {
+  tabs.forEach(function(t) {
+    t.classList.toggle('active', t.dataset.tab === tabName);
+  });
+  tabContents.forEach(function(c) {
+    c.classList.toggle('active', c.id === tabName);
+  });
+  storageSet('activeTab', tabName);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+tabs.forEach(function(t) {
+  t.addEventListener('click', function() { activateTab(t.dataset.tab); });
+});
+
+// Restore last tab
+const lastTab = storageGet('activeTab');
+if (lastTab && document.getElementById(lastTab)) {
+  activateTab(lastTab);
+}
+
+// ============================================================================
+// TIMER + PHASE INDICATOR
+// ============================================================================
+
+const timerEl = document.getElementById('timer');
+const timerDisplay = document.getElementById('timerDisplay');
+const timerToggle = document.getElementById('timerToggle');
+const phaseBar = document.getElementById('phaseBar');
+const phasePill = document.getElementById('phasePill');
+const phaseMessage = document.getElementById('phaseMessage');
+
+// Phase definitions — session-relative minutes
+const PHASES = [
+  { start: 0,   end: 10,  name: 'Welcome',    msg: 'Florin opens with the one promise. Capture below if anything sticks.' },
+  { start: 10,  end: 45,  name: 'Module 1',   msg: 'How AI actually works — mental model. Listen first, capture key ideas.' },
+  { start: 45,  end: 55,  name: 'Break',      msg: 'Ten-minute break. Stretch, water. Capture one thing you learned in the box on the Now tab.' },
+  { start: 55,  end: 70,  name: 'Module 2 · setup', msg: 'Day-1 starter tasks, tools landscape, prompt anatomy.' },
+  { start: 70,  end: 78,  name: 'Lab 1',      msg: 'Rewrite the vague prompt using RTFC. Switch to the Labs tab.' },
+  { start: 78,  end: 84,  name: 'Module 2 · iteration', msg: 'Principles 3, 4, 5 — examples, format, iterate.' },
+  { start: 84,  end: 96,  name: 'Lab 2',      msg: 'Three-turn improvement. Switch to the Labs tab.' },
+  { start: 96,  end: 111, name: 'Module 2 · use cases', msg: 'Tour of use cases, what AI is not good at, privacy, human in the loop, MCP.' },
+  { start: 111, end: 131, name: 'Lab 3',      msg: 'Your real task — 20 minutes. The lab the course pivots on. Switch to the Labs tab.' },
+  { start: 131, end: 145, name: 'Close',      msg: 'Daily workflow, resources. Switch to the Commitment tab — type your 7-day commitment.' },
+  { start: 145, end: 999, name: 'Wrap',       msg: 'Q&A and goodbye. Make sure your commitment is saved.' }
+];
+
+function updateTimer() {
+  const startedAt = parseInt(storageGet('sessionStartedAt') || '0', 10);
+
+  if (!startedAt) {
+    timerEl.classList.add('idle');
+    timerDisplay.textContent = '—:—';
+    timerToggle.textContent = 'Start';
+    phaseBar.style.display = 'none';
+    return;
+  }
+
+  const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+  const minutes = Math.floor(elapsed / 60);
+  const seconds = elapsed % 60;
+  const padded = function(n) { return n < 10 ? '0' + n : String(n); };
+
+  timerEl.classList.remove('idle');
+  // Format as MM:SS for under an hour, H:MM:SS for over
+  if (minutes < 60) {
+    timerDisplay.textContent = padded(minutes) + ':' + padded(seconds);
+  } else {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    timerDisplay.textContent = h + ':' + padded(m) + ':' + padded(seconds);
+  }
+  timerToggle.textContent = 'Reset';
+
+  // Phase
+  const phase = PHASES.find(function(p) { return minutes >= p.start && minutes < p.end; });
+  if (phase) {
+    phaseBar.style.display = 'flex';
+    phasePill.textContent = phase.name;
+    phaseMessage.textContent = phase.msg;
+  } else {
+    phaseBar.style.display = 'none';
+  }
+}
+
+timerToggle.addEventListener('click', function() {
+  const startedAt = parseInt(storageGet('sessionStartedAt') || '0', 10);
+  if (startedAt) {
+    if (confirm('Reset the timer? Your notes and labs stay saved.')) {
+      storageRemove('sessionStartedAt');
+      updateTimer();
+    }
+  } else {
+    storageSet('sessionStartedAt', String(Date.now()));
+    updateTimer();
+  }
+});
+
+setInterval(updateTimer, 1000);
+updateTimer();
+
+// ============================================================================
+// LAB REVEAL
+// ============================================================================
+
+function revealLab(n) {
+  storageSet('lab' + n + 'Revealed', 'true');
+  document.getElementById('lab' + n + 'Locked').style.display = 'none';
+  document.getElementById('lab' + n + 'Content').classList.add('revealed');
+  document.getElementById('lab' + n + 'Section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+window.revealLab = revealLab;
+
+// Restore lab reveal state
+[1, 2, 3].forEach(function(n) {
+  if (storageGet('lab' + n + 'Revealed') === 'true') {
+    document.getElementById('lab' + n + 'Locked').style.display = 'none';
+    document.getElementById('lab' + n + 'Content').classList.add('revealed');
+  }
+});
+
+// ============================================================================
+// SYSTEM PROMPT BUILDER
+// ============================================================================
+
+function buildSystemPrompt() {
+  const role = (document.getElementById('spRole').value || '').trim();
+  const audience = (document.getElementById('spAudience').value || '').trim();
+  const tone = (document.getElementById('spTone').value || '').trim();
+  const format = (document.getElementById('spFormat').value || '').trim();
+  const always = (document.getElementById('spAlways').value || '').trim();
+  const never = (document.getElementById('spNever').value || '').trim();
+  const example = (document.getElementById('spExample').value || '').trim();
+
+  // Nothing yet
+  if (!role && !audience && !tone && !format && !always && !never && !example) {
+    return '';
+  }
+
+  const parts = [];
+  parts.push('# About me');
+  if (role) parts.push('I am a ' + role + '.');
+  if (audience) parts.push('My work is read by ' + audience + '.');
+
+  parts.push('');
+  parts.push('# How to respond');
+  if (tone) parts.push('- Tone: ' + tone);
+  if (format) parts.push('- Default format: ' + format);
+
+  if (always) {
+    parts.push('');
+    parts.push('# Always');
+    always.split(/\n|·|;|•/).map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(item) {
+      parts.push('- ' + item);
+    });
+  }
+
+  if (never) {
+    parts.push('');
+    parts.push('# Never');
+    never.split(/\n|·|;|•/).map(function(s) { return s.trim(); }).filter(Boolean).forEach(function(item) {
+      parts.push('- ' + item);
+    });
+  }
+
+  if (example) {
+    parts.push('');
+    parts.push('# Voice reference');
+    parts.push('Match the feel of this writing:');
+    parts.push('');
+    parts.push(example);
+  }
+
+  parts.push('');
+  parts.push('# Behaviour');
+  parts.push('- If a request is ambiguous, ask one clarifying question before producing a long output.');
+  parts.push('- For any specific fact, statistic, or citation, mark uncertainty explicitly. I will verify.');
+  parts.push('- Default to a useful first draft over a hedged non-answer.');
+
+  return parts.join('\n');
+}
+
+function regenerateSystemPrompt() {
+  const output = document.getElementById('spOutput');
+  const text = buildSystemPrompt();
+  if (!text) {
+    output.classList.add('empty');
+    output.textContent = 'Fill in the fields above. Your starter system prompt will appear here.';
+  } else {
+    output.classList.remove('empty');
+    output.textContent = text;
+  }
+}
+
+function copySystemPrompt() {
+  const text = buildSystemPrompt();
+  if (!text) return;
+
+  const indicator = document.getElementById('spCopied');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      indicator.classList.add('visible');
+      setTimeout(function() { indicator.classList.remove('visible'); }, 2000);
+    }, function() {
+      fallbackCopy(text, indicator);
+    });
+  } else {
+    fallbackCopy(text, indicator);
+  }
+}
+
+function fallbackCopy(text, indicator) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    if (indicator) {
+      indicator.classList.add('visible');
+      setTimeout(function() { indicator.classList.remove('visible'); }, 2000);
+    }
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+window.copySystemPrompt = copySystemPrompt;
+window.regenerateSystemPrompt = regenerateSystemPrompt;
+
+// Initial render
+regenerateSystemPrompt();
+
+// ============================================================================
+// RESET
+// ============================================================================
+
+function resetAll() {
+  if (!confirm('Clear all your workshop data? This removes notes, lab responses, system prompt, and commitment. This cannot be undone.')) return;
+
+  FIELDS.forEach(function(id) { storageRemove(id); });
+
+  // Reset UI
+  FIELDS.forEach(function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') {
+      el.checked = false;
+    } else if (el.tagName === 'SELECT') {
+      el.selectedIndex = 0;
+    } else if (el.value !== undefined) {
+      el.value = '';
+    }
+  });
+
+  [1, 2, 3].forEach(function(n) {
+    document.getElementById('lab' + n + 'Locked').style.display = 'block';
+    document.getElementById('lab' + n + 'Content').classList.remove('revealed');
+  });
+
+  updateTimer();
+  regenerateSystemPrompt();
+  activateTab('now');
+
+  alert('Cleared. Fresh start.');
+}
+
+window.resetAll = resetAll;
+
+</script>
+
+</body>
+</html>

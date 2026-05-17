@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    image: understanding-ai-workshop:latest
+    container_name: understanding-ai-workshop
+    ports:
+      - "49600:80"
+    restart: unless-stopped
